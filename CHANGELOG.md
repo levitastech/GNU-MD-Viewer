@@ -4,6 +4,26 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
 
 ## [Unreleased]
 
+### Added
+
+- Entrées CLI (`--help`, `--version`, `--`), transfert à l’instance active,
+  dépôt natif et métadonnées d’association des quatre extensions Markdown.
+- Recherche littérale dans le texte rendu et le code : casse ignorée, accents
+  conservés, compteur, suivant/précédent et sélection sans réécriture HTML.
+- Commandes Ctrl/Cmd, aide des raccourcis, focus de recherche et respect de la
+  réduction de mouvement ; prépaquets Linux internes DEB/RPM/AppImage configurés.
+
+### Fixed
+
+- Saisie IME préservée dans le champ de recherche, sans interception de la
+  touche Entrée pendant une composition.
+- Lanceur AppImage compatible avec les options CLI et chemins relatifs depuis
+  le répertoire d’invocation en mode FUSE, y compris lors du transfert à
+  l’instance active ; mode extraction par chemin absolu (limite documentée).
+- Une fermeture lente ne remplace plus le document ouvert entre-temps ; les
+  lectures annulées sont libérées avant parsing et les travaux Mermaid en file
+  reçoivent le signal d’annulation de leur session.
+
 ## [0.3.0] - 2026-10-07 — en implémentation, non publiée
 
 ### Added

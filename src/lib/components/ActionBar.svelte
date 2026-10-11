@@ -10,6 +10,8 @@
     onzoom: (delta: number) => void;
     ontheme: (theme: ThemeMode) => void;
     onresetzoom: () => void;
+    onsearch: () => void;
+    onhelp: () => void;
     theme: ThemeMode;
     zoom: number;
   }
@@ -24,6 +26,8 @@
     onzoom,
     ontheme,
     onresetzoom,
+    onsearch,
+    onhelp,
     theme,
     zoom,
   }: Props = $props();
@@ -67,7 +71,11 @@
     <button type="button" class="primary" onclick={onopen} disabled={busy}>
       {busy ? 'Ouverture…' : 'Ouvrir'}
     </button>
+    <button type="button" onclick={onhelp}>Aide</button>
     {#if title}
+      <button type="button" onclick={onsearch} class="search-document"
+        >Rechercher</button
+      >
       <button
         type="button"
         class="reload-document"

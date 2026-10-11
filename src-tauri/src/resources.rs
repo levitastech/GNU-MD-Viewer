@@ -55,6 +55,11 @@ pub struct ResourceRegistry {
 }
 
 impl ResourceRegistry {
+    #[cfg(feature = "l09-harness")]
+    pub fn diagnostic_counts(&self) -> usize {
+        self.state.lock().unwrap().sessions.len()
+    }
+
     pub fn register_document_session(
         &self,
         session_id: impl Into<String>,

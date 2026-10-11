@@ -8,7 +8,8 @@
 > document Markdown réel, le lit en UTF-8 borné et lecture seule, le rend puis le
 > sanitise avant affichage. Images et liens locaux, sommaire, thèmes/zoom,
 > tâches, notes et alertes sont implémentés. P3/V4 ajoute coloration, maths,
-> diagrammes, rechargement et préférences/récents locaux.
+> diagrammes, rechargement et préférences/récents locaux. V5 implémente les
+> entrées système, la recherche et les commandes ; la recette installée reste ouverte.
 > Windows et macOS ne sont pas qualifiés. Il ne s'agit
 > ni du MVP complet ni d'une version publiée.
 
@@ -41,6 +42,12 @@ dans le profil MVP.
 
 Le code du projet est prévu sous [licence MIT](LICENSE). « GNU » dans le nom du projet n'implique pas GPL ni appartenance au projet GNU. Le nom public doit être vérifié avant publication ; voir [ADR 0001](docs/adr/0001-licence-et-nom.md). Les dépendances et ressources tierces conservent leurs propres licences.
 
-P3/V4 (L14–L18) est clos sur la matrice automatisée Linux pour `0.3.0` non publiée : [rapport V4](docs/V4_REPORT.md). V5/L19–L22 et G3 restent ouverts.
+P3/V4 (L14–L18) est clos sur la matrice automatisée Linux pour `0.3.0` non publiée : [rapport V4](docs/V4_REPORT.md). V5/L19–L22 est implémentée et en qualification ; G3 reste ouverte. Voir [rapport V5](docs/V5_REPORT.md).
 
 Maths : `\(…\)` en ligne, `$$` ou `\[…\]` sur des lignes séparées ; dollars simples conservés. Mermaid : flowcharts et séquences, sans directives ni interactions ; autres familles en source. Voir [critères de lecture](docs/ACCEPTANCE.md).
+
+## Entrées V5
+
+`gnu-mdv --help`, `gnu-mdv --version`, `gnu-mdv -- "/chemin/Mon document é.md"`.
+Recherche Ctrl/Cmd+F ; Entrée/Maj+Entrée suivant/précédent ; Échap fermer ; F1 aide.
+[État V5 et limites de qualification](docs/V5_REPORT.md).

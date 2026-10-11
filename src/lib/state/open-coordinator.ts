@@ -92,6 +92,10 @@ export class OpenCoordinator {
         paths: [selection.paths[0]!],
       });
       candidateSession = snapshot.sessionId;
+      if (intent !== this.latestIntent) {
+        await this.releaseCandidate(snapshot.sessionId);
+        return { status: 'superseded', active: this.current };
+      }
       const render = await this.renderer.render(snapshot);
 
       if (intent !== this.latestIntent) {

@@ -167,6 +167,8 @@ pub fn release_document_session(
 ) -> Result<(), AppError> {
     require_main_webview(&webview)?;
     documents.release_session(&session_id);
+    #[cfg(feature = "l09-harness")]
+    eprintln!("V5_DOCUMENT_COUNTS:{:?}", documents.diagnostic_counts());
     Ok(())
 }
 
@@ -221,6 +223,8 @@ pub fn release_resource_session(
 ) -> Result<(), AppError> {
     require_main_webview(&webview)?;
     registry.release_session(&session_id);
+    #[cfg(feature = "l09-harness")]
+    eprintln!("V5_RESOURCE_SESSIONS:{}", registry.diagnostic_counts());
     Ok(())
 }
 
@@ -301,4 +305,14 @@ pub fn select_recent_document(
 ) -> Result<DocumentSelection, AppError> {
     require_main_webview(&webview)?;
     documents.authorize_path(&preferences.recent(&id)?)
+}
+
+#[tauri::command]
+pub fn take_native_entry(
+    webview: WebviewWindow,
+    entries: State<'_, crate::entries::EntryQueue>,
+    documents: State<'_, Arc<DocumentRegistry>>,
+) -> Result<Option<crate::entries::Entry>, AppError> {
+    require_main_webview(&webview)?;
+    Ok(entries.take(&documents))
 }

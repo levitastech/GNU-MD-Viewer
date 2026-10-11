@@ -23,6 +23,7 @@ export const renderMermaid = async (
   source: string,
   uniqueId: string,
   dark = false,
+  signal?: AbortSignal,
 ): Promise<MermaidResult> => {
   const budget = checkEnrichmentBudget('mermaid', source);
   if (!budget.accepted) {
@@ -92,5 +93,5 @@ export const renderMermaid = async (
         message: `Diagramme Mermaid invalide ou non autorisé.${harnessDetail}`,
       };
     }
-  });
+  }, signal);
 };

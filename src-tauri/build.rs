@@ -1,6 +1,7 @@
 fn main() {
     let attributes =
         tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(&[
+            "take_native_entry",
             "load_preferences",
             "save_preferences",
             "clear_recent_documents",

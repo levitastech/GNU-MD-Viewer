@@ -1,3 +1,4 @@
+import { trackLifecycle } from '../platform/lifecycle-diagnostics';
 /** Cache heading positions on layout changes; scroll only performs a binary search. */
 export const observeActiveSection = (
   container: HTMLElement,
@@ -9,6 +10,7 @@ export const observeActiveSection = (
     container.querySelectorAll<HTMLElement>('[data-mdv-heading]'),
   );
   if (!root || headings.length === 0) return () => {};
+  const release = trackLifecycle('section');
   let positions: number[] = [];
   let dirty = true;
   let stopped = false;
@@ -64,6 +66,7 @@ export const observeActiveSection = (
   window.addEventListener('resize', invalidate);
   schedule();
   return () => {
+    release();
     stopped = true;
     if (frame !== null) window.cancelAnimationFrame(frame);
     observer?.disconnect();

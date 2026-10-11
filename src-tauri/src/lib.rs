@@ -2,6 +2,7 @@ mod commands;
 pub mod config;
 pub mod contracts;
 pub mod documents;
+pub mod entries;
 mod local_target;
 pub mod resources;
 
@@ -96,9 +97,37 @@ pub fn run() {
             .expect("fixture native L04 invalide");
     }
 
+    let entries = entries::EntryQueue::default();
+    if let Ok(entries::Invocation::Open(paths)) = entries::parse(
+        std::env::args_os().skip(1),
+        &std::env::current_dir().unwrap_or_default(),
+    ) {
+        entries.push(paths);
+    }
     let protocol_registry = Arc::clone(&registry);
 
     tauri::Builder::default()
+        .manage(entries)
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            if let Ok(entries::Invocation::Open(paths)) = entries::parse(
+                args.into_iter().skip(1).map(Into::into),
+                std::path::Path::new(&cwd),
+            ) {
+                app.state::<entries::EntryQueue>().push(paths);
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .on_window_event(|window, event| {
+            if window.label() == "main"
+                && let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) =
+                    event
+            {
+                window.state::<entries::EntryQueue>().push(paths.clone());
+            }
+        })
         .setup(|app| {
             let preferences = match app.path().app_config_dir() {
                 Ok(directory) => config::PreferenceStore::load(directory.join("preferences.json")),
@@ -115,6 +144,7 @@ pub fn run() {
             protocol_response(&protocol_registry, context.webview_label(), request)
         })
         .invoke_handler(tauri::generate_handler![
+            commands::take_native_entry,
             commands::load_preferences,
             commands::save_preferences,
             commands::clear_recent_documents,
@@ -131,8 +161,18 @@ pub fn run() {
             commands::resolve_resource,
             commands::release_resource_session
         ])
-        .run(tauri::generate_context!())
-        .expect("impossible de lancer GNU-MD Viewer");
+        .build(tauri::generate_context!())
+        .expect("impossible de lancer GNU-MD Viewer")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                _app.state::<entries::EntryQueue>().push(
+                    urls.into_iter()
+                        .filter_map(|url| url.to_file_path().ok())
+                        .collect(),
+                );
+            }
+        });
 }
 
 #[cfg(test)]

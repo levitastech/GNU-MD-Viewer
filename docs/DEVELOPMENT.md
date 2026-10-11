@@ -4,7 +4,7 @@
 
 Le projet Tauri 2 + Svelte 5 + TypeScript strict + Vite + pnpm lit les
 documents Markdown par dialogue natif. P2/G2 est clos sur la matrice Linux ;
-P3/V4 est clos sur la matrice automatisée Linux pour 0.3.0 ; V5/L19 suit. `package.json` est la source de version ; Vitest contrôle la
+P3/V4 est clos sur la matrice automatisée Linux pour 0.3.0 ; V5/L19–L22 est en qualification ; G3 reste ouverte. `package.json` est la source de version ; Vitest contrôle la
 concordance de `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`.
 
 ## Prérequis
@@ -113,3 +113,20 @@ Adapter DISPLAY/XAUTHORITY à la session locale. Le script isole XDG_CONFIG_HOME
 travaille sur une copie temporaire, trace les connexions et redémarre le lecteur
 pour vérifier la persistance ; il ne change pas la configuration habituelle.
 G3 et V5 restent ouverts ; aucune recette installée ni publication implicite.
+
+## V5 : entrées, recherche et prépaquets internes
+
+```sh
+DISPLAY=:0 XAUTHORITY=/home/oem/.Xauthority dbus-run-session -- bash tests/integration/run_v5_harness.sh
+pnpm tauri build --bundles deb,rpm
+pnpm tauri bundle --bundles appimage
+```
+
+La recette V5 isole D-Bus et les préférences, ouvre des processus secondaires
+réels depuis un autre CWD, trace les connexions IP et contrôle 50 cycles.
+Ne pas compiler un autre frontend pendant un build Tauri : `dist/` est partagé
+et ses assets sont incorporés au binaire. Recompiler normalement sans variable
+`VITE_*_HARNESS` ni feature Rust de harness après la recette. Les paquets sont
+locaux sous `src-tauri/target/release/bundle/`, jamais des publications.
+L’extraction d’un DEB et un smoke local ne remplacent pas une installation sur
+un OS propre. État détaillé et recettes restantes : [V5_REPORT](V5_REPORT.md).

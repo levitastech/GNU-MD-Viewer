@@ -66,3 +66,16 @@ dépendance directe pour le JSON local borné ; cette version était déjà rés
 transitivement dans Cargo.lock. Aucun nouveau paquet résolu ni service réseau.
 Le code V4 est original ; highlight.js, KaTeX/fonts et Mermaid conservent les
 licences ci-dessus. L'inventaire de distribution reste à régénérer en P4.
+
+## Entrées natives ajoutées en P3/V5
+
+`tauri-plugin-single-instance` 2.5.3 (MIT ou Apache-2.0, Tauri Programme
+within The Commons Conservancy) est figé pour le transfert vers l’instance
+active. Sa source publiée et son manifeste ont été inspectés le 11 octobre
+2026 : Linux utilise le bus D-Bus de session, Windows un mutex/message natif,
+macOS un socket Unix. Aucun accès réseau IP ni API filesystem ajoutée au DOM.
+Les dépendances résolues sont déjà dans le graphe Cargo ; seule cette crate
+s’ajoute au lockfile. Les caractères de chemins non Unicode sont convertis
+avec remplacement lors du transfert amont : seuls les chemins Unicode sont
+qualifiés dans V5. Les inventaires et textes de distribution restent à figer
+avant toute livraison publique.

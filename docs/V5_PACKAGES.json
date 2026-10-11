@@ -1,0 +1,35 @@
+{
+  "base_commit": "8d05806",
+  "source_manifest": "docs/V5_DIFF.sha256",
+  "source_manifest_sha256": "8535c2a80b57208947014f8bd15d77218a199df00137f96862bc5ed2b77ca545",
+  "published": false,
+  "packages": [
+    {
+      "file": "src-tauri/target/release/bundle/deb/GNU-MD Viewer_0.3.0_amd64.deb",
+      "sha256": "c5ca649e61a402f8a608af5b8539fd4d5404482e91eadcbaed6a949b433fa351",
+      "bytes": 4476622,
+      "version": "0.3.0",
+      "os": "Linux Mint 22.3 / x86_64",
+      "mode": "release, no harness",
+      "qualification": "internal build and host smoke; clean installed OS recipe pending"
+    },
+    {
+      "file": "src-tauri/target/release/bundle/rpm/GNU-MD Viewer-0.3.0-1.x86_64.rpm",
+      "sha256": "d98a683204f9b115b1e1c1288dd14170146fa0faef76834917952d467d38c5c0",
+      "bytes": 4475898,
+      "version": "0.3.0",
+      "os": "Linux Mint 22.3 / x86_64",
+      "mode": "release, no harness",
+      "qualification": "internal build; native RPM installation and smoke pending"
+    },
+    {
+      "file": "src-tauri/target/release/bundle/appimage/GNU-MD Viewer_0.3.0_amd64.AppImage",
+      "sha256": "4f59fab4789450fbb26e05c213895e3ea2b044580f97153e6f51915153f6d8cf",
+      "bytes": 85219832,
+      "version": "0.3.0",
+      "os": "Linux Mint 22.3 / x86_64",
+      "mode": "release, no harness",
+      "qualification": "internal build and host smoke; clean installed OS recipe pending"
+    }
+  ]
+}

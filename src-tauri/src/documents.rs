@@ -72,6 +72,12 @@ pub struct DocumentRegistry {
 }
 
 impl DocumentRegistry {
+    #[cfg(feature = "l09-harness")]
+    pub fn diagnostic_counts(&self) -> (usize, usize) {
+        let state = self.state.lock().unwrap();
+        (state.sessions.len(), state.pending.len())
+    }
+
     pub fn authorize_path(&self, path: &Path) -> Result<DocumentSelection, AppError> {
         let canonical = path.canonicalize().map_err(path_error)?;
         let root = canonical

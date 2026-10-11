@@ -4,6 +4,7 @@ import type {
   DeclaredResource,
   DocumentId,
   DocumentService,
+  DocumentSelection,
   HeadingEntry,
   SessionId,
   SafeHtml,
@@ -68,21 +69,30 @@ export class ViewerController {
   async openFromDialog(extendRoot = false, recentId?: string): Promise<void> {
     const session = this.state.active?.sessionId;
     if (extendRoot && !session) return;
+    return this.openSelection(() =>
+      recentId
+        ? this.documents.selectRecent(recentId)
+        : extendRoot && session
+          ? this.documents.selectRoot(session)
+          : this.documents.selectDocument(),
+    );
+  }
+
+  async openSelection(
+    acquire: () => Promise<DocumentSelection | null>,
+    ignoredPaths = 0,
+  ): Promise<void> {
     const request = ++this.request;
     this.coordinator.cancelPending();
     this.update({
       ...this.state,
       phase: 'opening',
       error: null,
-      ignoredPaths: 0,
+      ignoredPaths,
     });
 
     try {
-      const selection = recentId
-        ? await this.documents.selectRecent(recentId)
-        : extendRoot && session
-          ? await this.documents.selectRoot(session)
-          : await this.documents.selectDocument();
+      const selection = await acquire();
       if (request !== this.request) return;
       if (!selection) {
         this.update({
@@ -118,7 +128,7 @@ export class ViewerController {
           diagnosticCount: outcome.active.render.diagnostics.length,
         },
         error: null,
-        ignoredPaths: outcome.ignoredPaths,
+        ignoredPaths: outcome.ignoredPaths + ignoredPaths,
       });
     } catch (error) {
       if (request !== this.request) return;
@@ -131,9 +141,9 @@ export class ViewerController {
   }
 
   async close(): Promise<void> {
-    ++this.request;
+    const request = ++this.request;
     await this.coordinator.close();
-    this.update(INITIAL_VIEWER_STATE);
+    if (request === this.request) this.update(INITIAL_VIEWER_STATE);
   }
 
   async reload(): Promise<void> {

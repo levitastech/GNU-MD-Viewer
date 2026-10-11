@@ -1,3 +1,4 @@
+import { trackLifecycle } from '../platform/lifecycle-diagnostics';
 import type { DocumentHighlighter } from './highlight';
 import type { EnrichmentBlock } from '../contracts/document';
 import { replaceWithSafeHtml } from './sanitize';
@@ -9,6 +10,7 @@ export const enrichDocument = async (
   dark: boolean,
   signal: AbortSignal,
 ): Promise<void> => {
+  const release = trackLifecycle('enrichment');
   const current = ++generation;
   let highlighter: DocumentHighlighter | undefined;
   try {
@@ -18,6 +20,7 @@ export const enrichDocument = async (
         `[data-mdv-enrichment="${block.occurrence}"]`,
       );
       if (!target) continue;
+      delete target.dataset.mdvFallback;
       try {
         if (block.kind === 'code') {
           const { DocumentHighlighter } = await import('./highlight');
@@ -45,6 +48,7 @@ export const enrichDocument = async (
           if (result.status === 'rendered')
             replaceWithSafeHtml(target, result.html);
           else {
+            target.dataset.mdvFallback = 'true';
             target.textContent = `${result.message} ${block.source}`;
           }
           continue;
@@ -56,11 +60,13 @@ export const enrichDocument = async (
           block.source,
           `mdv-diagram-${current}-${block.occurrence}`,
           dark,
+          signal,
         );
         if (signal.aborted) return;
         if (result.status === 'rendered')
           replaceWithSafeHtml(target, result.svg);
         else {
+          target.dataset.mdvFallback = 'true';
           const pre = document.createElement('pre');
           pre.textContent = block.source;
           const notice = document.createElement('p');
@@ -68,10 +74,14 @@ export const enrichDocument = async (
           target.replaceChildren(notice, pre);
         }
       } catch {
-        if (!signal.aborted) target.textContent = block.source;
+        if (!signal.aborted) {
+          target.dataset.mdvFallback = 'true';
+          target.textContent = block.source;
+        }
       }
     }
   } finally {
     highlighter?.clear();
+    release();
   }
 };

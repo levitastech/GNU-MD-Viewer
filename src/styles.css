@@ -633,3 +633,35 @@ h1 + p {
   overflow-wrap: anywhere;
   min-width: 0;
 }
+
+.document-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  flex: 0 0 auto;
+}
+.document-search input {
+  min-width: 8rem;
+  max-width: 100%;
+  flex: 1;
+  font: inherit;
+}
+.shortcut-help {
+  max-height: 25vh;
+  overflow: auto;
+}
+:focus-visible {
+  outline: 3px solid #3182ce;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

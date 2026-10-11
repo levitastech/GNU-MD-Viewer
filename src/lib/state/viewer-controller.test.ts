@@ -233,3 +233,38 @@ describe('cycle UI L08', () => {
     });
   });
 });
+
+describe('entrées natives L19 et concurrence L21', () => {
+  it('signale les fichiers ignorés et conserve la session après entrée native refusée', async () => {
+    const { controller } = setup(async () => snapshot('A'));
+    await controller.openSelection(
+      async () => ({ paths: ['opaque-native'] }),
+      2,
+    );
+    expect(controller.current.ignoredPaths).toBe(2);
+    const previous = controller.current.active;
+    await controller.openSelection(async () => {
+      throw { code: 'access_denied', message: 'Refus natif' };
+    });
+    expect(controller.current.active).toBe(previous);
+    expect(controller.current.error?.message).toBe('Refus natif');
+  });
+  it('une fermeture lente ne doit pas effacer une ouverture plus récente', async () => {
+    let release!: () => void;
+    const { controller, documents } = setup(vi.fn(async () => snapshot('A')));
+    await controller.openFromDialog();
+    vi.mocked(documents.releaseSession).mockImplementationOnce(
+      () =>
+        new Promise<void>((done) => {
+          release = done;
+        }),
+    );
+    const closing = controller.close();
+    await vi.waitFor(() => expect(release).toBeDefined());
+    vi.mocked(documents.openFirst).mockResolvedValueOnce(snapshot('B'));
+    await controller.openSelection(async () => ({ paths: ['B'] }));
+    release();
+    await closing;
+    expect(controller.current.active?.displayName).toBe('B.md');
+  });
+});

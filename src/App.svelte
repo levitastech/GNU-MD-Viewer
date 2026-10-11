@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { invoke } from '@tauri-apps/api/core';
+  import type { AppError, DocumentSelection } from './lib/contracts/document';
   import { onDestroy, onMount, tick } from 'svelte';
   import {
     TauriPreferenceService,
@@ -13,6 +15,8 @@
   import type { ResourceService } from './lib/contracts/document';
 
   import { APP_NAME, APP_VERSION, BOOTSTRAP_MESSAGE } from './lib/app/metadata';
+  import { keyboardCommand, type Command } from './lib/app/commands';
+  import DocumentSearch from './lib/components/DocumentSearch.svelte';
   import ActionBar from './lib/components/ActionBar.svelte';
   import DocumentView from './lib/components/DocumentView.svelte';
   import TableOfContents from './lib/components/TableOfContents.svelte';
@@ -38,9 +42,11 @@
     type ViewerState,
   } from './lib/state/viewer-controller';
 
+  let destroyed = false;
   let Harness: Component | null = null;
   let state: ViewerState = INITIAL_VIEWER_STATE;
   let controller: ViewerController | null = null;
+  let stopEntries: (() => void) | null = null;
   let stopWatch: (() => void) | null = null;
   let watchedSession: string | null = null;
   let unsubscribe: (() => void) | null = null;
@@ -83,6 +89,8 @@
         'Historique non modifié : configuration inaccessible ou plus récente.';
     }
   };
+  let searchVisible = false;
+  let helpVisible = false;
   let activeSection: string | null = null;
   const links = new TauriExternalLinkService();
   const resources: ResourceService = new TauriResourceService();
@@ -110,6 +118,7 @@
     } catch {
       preferenceNotice = 'Préférences locales indisponibles.';
     }
+    if (destroyed) return;
     const documents = new TauriDocumentService();
     stopSystemTheme = observeSystemTheme(
       window.matchMedia('(prefers-color-scheme: dark)'),
@@ -157,6 +166,41 @@
           : null;
       }
     });
+    let stopped = false;
+    let polling = false;
+    const pollEntries = async (): Promise<void> => {
+      if (stopped || polling) return;
+      polling = true;
+      try {
+        const entry = await invoke<{
+          selection: DocumentSelection | null;
+          error: AppError | null;
+          ignoredPaths: number;
+        } | null>('take_native_entry');
+        if (entry && !stopped)
+          void controller!.openSelection(
+            () =>
+              entry.error
+                ? Promise.reject(entry.error)
+                : Promise.resolve(entry.selection),
+            entry.ignoredPaths,
+          );
+      } catch {
+        if (!stopped) linkNotice = 'Entrées système indisponibles.';
+      } finally {
+        polling = false;
+      }
+    };
+    const entryTimer = window.setInterval(() => void pollEntries(), 200);
+    stopEntries = () => {
+      stopped = true;
+      window.clearInterval(entryTimer);
+    };
+    void pollEntries();
+    if (import.meta.env.VITE_V5_HARNESS === '1') {
+      const { runV5Recipe } = await import('./lib/platform/v5-webview-recipe');
+      void runV5Recipe();
+    }
     if (import.meta.env.VITE_V4_HARNESS === '1') {
       const { runV4Recipe } = await import('./lib/platform/v4-webview-recipe');
       void runV4Recipe();
@@ -168,12 +212,72 @@
   });
 
   onDestroy(() => {
+    destroyed = true;
+    stopEntries?.();
     stopWatch?.();
     stopSystemTheme?.();
     unsubscribe?.();
     void controller?.close();
   });
 
+  const runCommand = (command: Command): void => {
+    switch (command) {
+      case 'open':
+        openDocument();
+        break;
+      case 'close':
+        closeDocument();
+        break;
+      case 'search':
+        if (state.active) {
+          searchVisible = true;
+          void tick().then(() =>
+            document
+              .querySelector<HTMLInputElement>('#document-query')
+              ?.focus(),
+          );
+        }
+        break;
+      case 'reload':
+        void controller?.reload();
+        break;
+      case 'toc':
+        tocVisible = !tocVisible;
+        persistReading();
+        break;
+      case 'theme':
+        selectTheme(theme === 'dark' ? 'light' : 'dark');
+        break;
+      case 'zoom-in':
+        changeZoom(10);
+        break;
+      case 'zoom-out':
+        changeZoom(-10);
+        break;
+      case 'zoom-reset':
+        zoom = 100;
+        persistReading();
+        break;
+      case 'help':
+        helpVisible = !helpVisible;
+        break;
+    }
+  };
+  const closeSearch = (): void => {
+    searchVisible = false;
+    window.getSelection()?.removeAllRanges();
+    document.querySelector<HTMLElement>('.document')?.focus();
+  };
+  const handleShortcut = (event: KeyboardEvent): void => {
+    const command = keyboardCommand(
+      event,
+      /Mac|iPhone|iPad/.test(window.navigator.platform),
+    );
+    if (command) {
+      event.preventDefault();
+      runCommand(command);
+    }
+  };
   const openDocument = (): void => {
     linkNotice = '';
     void controller?.openFromDialog();
@@ -181,6 +285,7 @@
 
   const closeDocument = (): void => {
     linkNotice = '';
+    closeSearch();
     void controller?.close();
   };
 
@@ -242,6 +347,8 @@
   };
 </script>
 
+<svelte:window onkeydown={handleShortcut} />
+
 <svelte:head>
   <title>{APP_NAME}</title>
 </svelte:head>
@@ -267,14 +374,37 @@
       onreload={() => controller?.reload()}
       ontheme={selectTheme}
       onzoom={changeZoom}
-      onresetzoom={() => {
-        zoom = 100;
-        persistReading();
-      }}
+      onresetzoom={() => runCommand('zoom-reset')}
+      onsearch={() => runCommand('search')}
+      onhelp={() => runCommand('help')}
       {theme}
       {zoom}
     />
 
+    {#if helpVisible}
+      <aside class="notice shortcut-help" aria-label="Raccourcis clavier">
+        <p>
+          Ctrl (Cmd sur macOS) : O ouvrir · W fermer · F rechercher · R
+          recharger · T table des matières · Maj+T thème · +/− zoom · 0
+          réinitialiser. Recherche : Entrée suivant, Maj+Entrée précédent, Échap
+          fermer. F1 aide.
+        </p>
+        <button
+          type="button"
+          onclick={() => {
+            helpVisible = false;
+          }}>Fermer l’aide</button
+        >
+      </aside>
+    {/if}
+    {#if searchVisible && state.active}<DocumentSearch
+        onclose={closeSearch}
+      />{/if}
+    {#if state.ignoredPaths > 0}
+      <aside class="notice" role="status">
+        {state.ignoredPaths} fichier(s) supplémentaire(s) ignoré(s).
+      </aside>
+    {/if}
     {#if state.error}
       <aside class="notice error-notice" role="alert">
         <span>{state.error.message}</span>

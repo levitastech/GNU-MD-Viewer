@@ -14,3 +14,5 @@ src-tauri/gen/
 src-tauri/target/
 target/
 tests/fixtures/
+# Plain desktop-entry templates are not HTML/Handlebars documents.
+src-tauri/packaging/*.hbs

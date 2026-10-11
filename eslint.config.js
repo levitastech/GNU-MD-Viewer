@@ -28,6 +28,7 @@ export default tseslint.config(
         getComputedStyle: 'readonly',
         HTMLDivElement: 'readonly',
         HTMLElement: 'readonly',
+        HTMLInputElement: 'readonly',
         Image: 'readonly',
         KeyboardEvent: 'readonly',
         MouseEvent: 'readonly',

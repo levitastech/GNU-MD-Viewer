@@ -52,3 +52,19 @@ Markdown ordinaire, y compris `$20`, `$x$` et les montants monétaires. Le code
 inline/fencé n'est pas interprété comme mathématique. Une expression invalide
 conserve sa source échappée avec message local ; les macros sont isolées par
 expression (donc ne sont jamais héritées par un autre document).
+
+## Recettes V5
+
+La recherche littérale porte sur le texte rendu du document courant, code
+inclus, avec casse ignorée et accents conservés (NFD ; sigma grec normalisé).
+Elle exclut attributs, texte caché et sorties Mermaid/KaTeX rendues ; les fallbacks visibles restent inclus. Compteur total ; navigation
+sur les 5 000 premières plages avec limite annoncée, sans réinjection HTML.
+Une nouvelle session/relecture réinitialise la requête ; enrichissement à
+session constante recalcule les plages. Coalescing de saisie/mutations 100 ms.
+Les recettes automatisées sont décrites dans [V5_REPORT](V5_REPORT.md), avec
+limites explicites pour le drop réel, double-clic installé et accessibilité
+humaine. G3 exige toujours l’application installée et les paquets recettés.
+
+Les sources de fallback et diagnostics d’enrichissement réellement affichés
+restent recherchables ; seules les sources internes et sorties SVG/MathML/KaTeX
+rendues sont exclues.

@@ -172,4 +172,51 @@ describe('automate d’ouverture', () => {
     );
     expect(coordinator.active).toBeNull();
   });
+  it('A → B → A avec rendus retardés garde la dernière génération et révoque les autres', async () => {
+    const first = deferred<RenderResult>();
+    const second = deferred<RenderResult>();
+    let n = 0;
+    const render = vi.fn(async () => {
+      n++;
+      return n === 1
+        ? first.promise
+        : n === 2
+          ? second.promise
+          : rendered('A3');
+    });
+    let session = 0;
+    const doubles = serviceDoubles(
+      async () => ({
+        ...snapshot('A'),
+        sessionId: toSessionId(`unique-${++session}`),
+      }),
+      render,
+    );
+    const coordinator = new OpenCoordinator(
+      doubles.documents,
+      doubles.renderer,
+      doubles.resources,
+    );
+    const a1 = coordinator.open({ paths: ['A'] });
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(1));
+    const b = coordinator.open({ paths: ['B'] });
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    const a3 = await coordinator.open({ paths: ['A'] });
+    first.resolve(rendered('ancien A'));
+    second.resolve(rendered('ancien B'));
+    expect((await a1).status).toBe('superseded');
+    expect((await b).status).toBe('superseded');
+    expect(a3.status).toBe('activated');
+    expect(coordinator.active?.render.html).toBe('<h1>A3</h1>');
+    expect(doubles.releaseResources).toHaveBeenCalledWith(
+      toSessionId('unique-1'),
+    );
+    expect(doubles.releaseResources).toHaveBeenCalledWith(
+      toSessionId('unique-2'),
+    );
+    await coordinator.close();
+    expect(doubles.releaseResources).toHaveBeenCalledWith(
+      toSessionId('unique-3'),
+    );
+  });
 });

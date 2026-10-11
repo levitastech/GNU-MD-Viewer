@@ -153,3 +153,32 @@ chemins récents, expose seulement labels/IDs opaques et réautorise un récent 
 clic. Aucun contenu ni racine élargie n'est conservé dans les préférences.
 Détails, limites et preuves : [V4_REPORT](V4_REPORT.md). L21 conserve la recette
 d'intégration complète ; ces modules ne clôturent pas G3.
+
+## Entrées et recherche V5
+
+Les arguments CLI, dépôts natifs et événements macOS arrivent côté Rust dans
+`EntryQueue`. Une seule intention en attente est conservée : la plus récente,
+avec le nombre total de chemins supplémentaires/supplantés à signaler. Dans
+une invocation, seul le premier chemin est traité (SG07). La WebView réclame
+une intention toutes les 200 ms ; la commande ne reçoit aucun chemin. Rust
+réautorise ce premier chemin avec `DocumentRegistry` et renvoie une sélection
+opaque à usage unique, consommée par le pipeline d’ouverture commun. Une
+nouvelle intention annule les réponses des précédentes ; l’échec conserve le
+rendu actif. `tauri-plugin-single-instance` 2.5.3 transfère les arguments et le
+CWD à l’instance active ; il n’accorde aucun privilège frontend supplémentaire.
+
+La recherche utilise les nœuds texte du document sanitisé, groupés par bloc,
+et des `Range` DOM, sans insertion HTML. Les sources internes Mermaid/KaTeX et leurs
+sorties rendues, les attributs et le texte caché sont exclus ; le code coloré reste
+interrogeable à travers ses spans. NFD et minuscules, sigma grec normalisé,
+accents conservés ; aucune expression régulière fournie par l’utilisateur.
+Toutes les occurrences non chevauchantes sont comptées ; au plus 5 000 plages
+sont gardées pour la navigation, avec indication visible. Les plages sont
+recalculées après mutation/enrichissement ; un remplacement de document
+réinitialise la requête. La sélection native marque le résultat courant et
+préserve le texte copiable. Les compteurs de cycle de vie sont activés par le
+flag de build du harness V5 uniquement ; aucun endpoint de diagnostic public.
+
+Les sources de fallback et diagnostics d’enrichissement réellement affichés
+restent recherchables ; seules les sources internes et sorties SVG/MathML/KaTeX
+rendues sont exclues.
