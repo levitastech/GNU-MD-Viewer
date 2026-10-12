@@ -20,6 +20,7 @@
   import ActionBar from './lib/components/ActionBar.svelte';
   import DocumentView from './lib/components/DocumentView.svelte';
   import TableOfContents from './lib/components/TableOfContents.svelte';
+  import { DEFAULT_TOC_WIDTH } from './lib/state/toc-width';
   import type { HeadingEntry } from './lib/contracts/document';
   import { MarkdownRenderService } from './lib/markdown/engine';
   import { navigateDocument } from './lib/rendering/document-navigation';
@@ -56,6 +57,7 @@
   let stopSystemTheme: (() => void) | null = null;
   let zoom = 100;
   let tocVisible = true;
+  let tocWidth = DEFAULT_TOC_WIDTH;
   let recentFiles: readonly Recent[] = [];
   let preferenceNotice = '';
   let preferencesWritable = true;
@@ -72,7 +74,7 @@
     }
   };
   const persistReading = (): void => {
-    const reading = { theme, zoom, tocVisible };
+    const reading = { theme, zoom, tocVisible, tocWidth };
     saves = saves
       .then(() => preferences.save(reading))
       .catch(() => {
@@ -112,6 +114,7 @@
       theme = view.reading.theme;
       zoom = view.reading.zoom;
       tocVisible = view.reading.tocVisible;
+      tocWidth = view.reading.tocWidth;
       recentFiles = view.recents;
       preferenceNotice = view.notice ?? '';
       preferencesWritable = view.writable;
@@ -197,6 +200,11 @@
       window.clearInterval(entryTimer);
     };
     void pollEntries();
+    if (import.meta.env.VITE_LAYOUT_HARNESS === '1') {
+      const { runLayoutRecipe } =
+        await import('./lib/platform/layout-webview-recipe');
+      void runLayoutRecipe();
+    }
     if (import.meta.env.VITE_V5_HARNESS === '1') {
       const { runV5Recipe } = await import('./lib/platform/v5-webview-recipe');
       void runV5Recipe();
@@ -448,9 +456,14 @@
         >
       </details>
     {/if}
-    <main class="reader" id="app-title">
+    <main class="reader" id="app-title" style:--toc-width={`${tocWidth}px`}>
       {#if state.active}
         <TableOfContents
+          width={tocWidth}
+          onwidth={(width) => {
+            tocWidth = width;
+          }}
+          onwidthcommit={persistReading}
           headings={state.active.headings}
           onselect={navigateToHeading}
           active={activeSection}

@@ -213,21 +213,46 @@ button:disabled {
   flex: 1;
   overflow: auto;
   display: grid;
-  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  grid-template-columns: clamp(192px, var(--toc-width, 320px), 45%) minmax(
+      0,
+      1fr
+    );
   align-items: start;
   scroll-padding-top: 1rem;
 }
 
-.reader:not(:has(.table-of-contents)) {
+.reader:not(:has(.toc-pane)) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.table-of-contents {
+.toc-pane {
   position: sticky;
+  top: 0;
+  min-width: 0;
+  padding: 1rem;
+}
+.toc-resizer {
+  position: absolute;
+  inset: 1rem 0 1rem auto;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  border-inline-end: 2px solid transparent;
+}
+.toc-resizer:hover,
+.toc-resizer:focus-visible,
+.resizing .toc-resizer {
+  border-color: var(--mdv-link-color);
+  background: rgb(95 157 120 / 15%);
+}
+.resizing {
+  user-select: none;
+}
+.table-of-contents {
+  position: relative;
   z-index: 5;
-  top: 1rem;
   width: auto;
-  margin: 1rem;
+  margin: 0;
   max-height: calc(100vh - 8rem);
   overflow: auto;
   padding: 0.8rem;
@@ -259,9 +284,16 @@ button:disabled {
   text-align: left;
 }
 
-@media (max-width: 72rem) {
+@media (max-width: 56rem) {
   .reader {
     display: block;
+  }
+  .toc-pane {
+    position: static;
+    padding: 0;
+  }
+  .toc-resizer {
+    display: none;
   }
   .table-of-contents {
     position: static;
@@ -390,10 +422,13 @@ button:disabled {
   display: block;
   width: max-content;
   border-collapse: collapse;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .document th,
 .document td {
+  min-width: 8ch;
   padding: 0.5rem 0.75rem;
   border: 1px solid rgb(24 32 29 / 18%);
 }
@@ -556,17 +591,48 @@ h1 + p {
   }
 }
 
-.mdv-mermaid svg {
+.mdv-mermaid {
   max-width: 100%;
+  overflow: auto;
+}
+.mdv-mermaid svg {
+  display: block;
+  max-width: none;
+  font: 16px sans-serif;
   height: auto;
   background: var(--mdv-diagram-background);
 }
+.mdv-mermaid svg .flowchart-link,
+.mdv-mermaid svg .messageLine0,
+.mdv-mermaid svg .messageLine1,
+.mdv-mermaid svg .actor-line {
+  fill: none;
+}
+.mdv-mermaid svg .edge-pattern-dashed,
+.mdv-mermaid svg .messageLine1 {
+  stroke-dasharray: 3 3;
+}
+.mdv-mermaid svg marker path {
+  fill: currentColor;
+}
 .mdv-mermaid svg text {
+  stroke: none;
   fill: currentColor;
   font-family: sans-serif;
 }
+.mdv-mermaid svg .node .label text,
+.mdv-mermaid svg text.actor {
+  text-anchor: middle;
+}
+.mdv-mermaid svg .edgeLabel rect {
+  fill: var(--mdv-diagram-background);
+}
+.mdv-mermaid svg .node circle,
+.mdv-mermaid svg .node ellipse,
+.mdv-mermaid svg .node polygon,
+.mdv-mermaid svg .node path,
 .mdv-mermaid svg .node rect,
-.mdv-mermaid svg .actor {
+.mdv-mermaid svg rect.actor {
   fill: var(--mdv-code-background);
   stroke: currentColor;
 }

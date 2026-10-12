@@ -4,6 +4,7 @@ export interface ReadingPreferences {
   readonly theme: ThemeMode;
   readonly zoom: number;
   readonly tocVisible: boolean;
+  readonly tocWidth: number;
 }
 export interface Recent {
   readonly id: string;

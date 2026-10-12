@@ -25,6 +25,11 @@ pub struct ReadingPreferences {
     pub theme: Theme,
     pub zoom: u16,
     pub toc_visible: bool,
+    #[serde(default = "default_toc_width")]
+    pub toc_width: u16,
+}
+fn default_toc_width() -> u16 {
+    320
 }
 impl Default for ReadingPreferences {
     fn default() -> Self {
@@ -32,6 +37,7 @@ impl Default for ReadingPreferences {
             theme: Theme::System,
             zoom: 100,
             toc_visible: true,
+            toc_width: default_toc_width(),
         }
     }
 }
@@ -39,6 +45,9 @@ impl ReadingPreferences {
     fn validate(&self) -> Result<(), AppError> {
         if !(80..=200).contains(&self.zoom) || !self.zoom.is_multiple_of(10) {
             return Err(failure("Zoom de préférence invalide."));
+        }
+        if !(192..=600).contains(&self.toc_width) {
+            return Err(failure("Largeur de sommaire invalide."));
         }
         Ok(())
     }
@@ -349,17 +358,42 @@ mod tests {
                 theme: Theme::Dark,
                 zoom: 150,
                 toc_visible: false,
+                toc_width: 420,
             })
             .unwrap();
         let restored = PreferenceStore::load(path.clone());
         assert_eq!(restored.view().reading.zoom, 150);
         assert!(!restored.view().reading.toc_visible);
+        assert_eq!(restored.view().reading.toc_width, 420);
         // An interrupted unrelated temporary file must never replace the last complete JSON.
         fs::write(dir.path().join(".preferences-abandoned.tmp"), "partial").unwrap();
         assert_eq!(PreferenceStore::load(path.clone()).view().reading.zoom, 150);
         restored.clear_recents().unwrap();
         assert!(PreferenceStore::load(path).view().recents.is_empty());
         assert_eq!(fs::read_to_string(source).unwrap(), "# original");
+    }
+
+    #[test]
+    fn legacy_reading_settings_gain_width_without_losing_other_preferences() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("preferences.json");
+        fs::write(&path, r#"{"version":1,"reading":{"theme":"dark","zoom":130,"tocVisible":false},"recents":[]}"#).unwrap();
+        let store = PreferenceStore::load(path.clone());
+        let reading = store.view().reading;
+        assert_eq!(reading.toc_width, 320);
+        assert_eq!(reading.zoom, 130);
+        assert!(!reading.toc_visible);
+        for width in [0, 191, 601, u16::MAX] {
+            assert!(
+                store
+                    .save_reading(ReadingPreferences {
+                        toc_width: width,
+                        ..reading.clone()
+                    })
+                    .is_err()
+            );
+        }
+        assert_eq!(PreferenceStore::load(path).view().reading.zoom, 130);
     }
 
     #[test]

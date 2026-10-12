@@ -55,3 +55,10 @@ Maths : `\(…\)` en ligne, `$$` ou `\[…\]` sur des lignes séparées ; dollar
 `gnu-mdv --help`, `gnu-mdv --version`, `gnu-mdv -- "/chemin/Mon document é.md"`.
 Recherche Ctrl/Cmd+F ; Entrée/Maj+Entrée suivant/précédent ; Échap fermer ; F1 aide.
 [État V5 et limites de qualification](docs/V5_REPORT.md).
+
+Le sommaire latéral se redimensionne par sa bordure droite ; la largeur est
+mémorisée localement. Une fois la bordure sélectionnée au clavier, les flèches
+gauche/droite ajustent la largeur, Début/Fin atteignent les bornes ; un
+double-clic rétablit la largeur par défaut. Dans une fenêtre étroite, le
+sommaire passe au-dessus du document et retrouve sa largeur au retour en mode
+latéral. Les tableaux larges disposent d’un défilement horizontal.

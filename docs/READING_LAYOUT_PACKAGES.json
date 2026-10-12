@@ -1,0 +1,97 @@
+{
+  "base_commit": "70cd5dcaf533f016859be4d6917c036df87e1a1c",
+  "source_manifest": "docs/READING_LAYOUT_DIFF.sha256",
+  "source_manifest_sha256": "05cf8e5afe85db8be85ab3559b12b92ac6ac054fa9683af9eae01cabe18180d5",
+  "version": "0.3.0",
+  "published": false,
+  "release": {
+    "file": "src-tauri/target/release/gnu-mdv",
+    "bytes": 7395888,
+    "sha256": "fee5b2f4037efeb57a44eb196525225604563f5a4b43acb12c7f659a79e6c874",
+    "normalized_bundle_tag_sha256": "fee5b2f4037efeb57a44eb196525225604563f5a4b43acb12c7f659a79e6c874"
+  },
+  "packages": [
+    {
+      "format": "deb",
+      "file": "src-tauri/target/release/bundle/deb/GNU-MD Viewer_0.3.0_amd64.deb",
+      "version": "0.3.0",
+      "architecture": "x86_64",
+      "bytes": 4478504,
+      "sha256": "848217683febaa24f78f17b25a02256f46709d6a1bcfb0b8af4479e019d910de",
+      "mode": "release, no harness",
+      "embedded_binary_sha256": "bd704332ff449eabe635395e047cfca22f6de738f2822974e192224ae822f181",
+      "qualification": "internal package; independent clean OS installation pending"
+    },
+    {
+      "format": "rpm",
+      "file": "src-tauri/target/release/bundle/rpm/GNU-MD Viewer-0.3.0-1.x86_64.rpm",
+      "version": "0.3.0",
+      "architecture": "x86_64",
+      "bytes": 4478054,
+      "sha256": "01f3f2929874f7fcb68b53de5cf21e1e8f9afe0a7f3d59dee9f49045e76b99c8",
+      "mode": "release, no harness",
+      "embedded_binary_sha256": "52ad5fc330d64b2adfcb1df4e199071e3ce7edf84b5841587a1dca944174feda",
+      "qualification": "internal package; independent clean OS installation pending"
+    },
+    {
+      "format": "appimage",
+      "file": "src-tauri/target/release/bundle/appimage/GNU-MD Viewer_0.3.0_amd64.AppImage",
+      "version": "0.3.0",
+      "architecture": "x86_64",
+      "bytes": 85223928,
+      "sha256": "8312494caee44802b5515bd077a3351f0106048d4ce698bf92889f6d901e119d",
+      "mode": "release, no harness",
+      "qualification": "internal package; independent clean OS installation pending"
+    }
+  ],
+  "inspection": {
+    "deb": "passed: metadata, desktop, MIME, licenses, binary matches release after normalizing Tauri bundle format tag, help/version",
+    "rpm": "passed: archive integrity, extraction, desktop, licenses, binary matches release after normalizing Tauri bundle format tag, help/version; native installation not run"
+  },
+  "date": "2026-10-12",
+  "source_state": "accepted working-tree diff at build time; exact sources identified by source_manifest",
+  "build_command": "pnpm tauri build --bundles appimage,deb,rpm",
+  "build_environment": "Node 24.18.0, pnpm 12.8.1, Rust 1.91.1; all VITE harness flags unset; no harness Cargo features",
+  "os": "Linux Mint 22.3 x86_64/X11, GTK 3.24.41, WebKitGTK 2.52.6",
+  "gate": "G3 open",
+  "build_log": "/tmp/gnu-mdv-repackage.08vxbt5l/build.log",
+  "build_log_sha256": "4db0fabf57195361a8e8854184dc5cbf33636dc6a782abf9261da90cc623c867",
+  "smokes": {
+    "release": {
+      "checks": {
+        "normal_cli_open": true,
+        "splitter_accessible": true,
+        "mermaid_labels": true,
+        "sequence_labels": true
+      },
+      "scope": "normal optimized executable, native AT-SPI in disposable Xephyr; no harness or DOM injection",
+      "logs": "/tmp/gnu-mdv-layout-release.k_drxi65",
+      "driver": "/tmp/gnu-mdv-repackage.08vxbt5l/release-smoke.py",
+      "driver_sha256": "f4253423bbdb4de39e3725f9d581191b179b1ea1950aa5504cd3f78c49b2a7eb"
+    },
+    "appimage": {
+      "checks": {
+        "help": true,
+        "version": true,
+        "relative_cold_heading": true,
+        "relative_hot_heading": true,
+        "extraction_absolute_startup_no_ip": true
+      },
+      "scope": "normal FUSE cold/hot via AT-SPI; extraction absolute startup traced without observed IP; relative extraction without OWD remains unqualified",
+      "logs": "/tmp/gnu-mdv-appimage-native.5jof1kir",
+      "command": "GSETTINGS_BACKEND=memory DISPLAY=:0 XAUTHORITY=/home/oem/.Xauthority dbus-run-session -- /usr/bin/python3 tests/integration/v5_appimage_smoke.py 'src-tauri/target/release/bundle/appimage/GNU-MD Viewer_0.3.0_amd64.AppImage'"
+    }
+  },
+  "inherited_validation": {
+    "source_unchanged": true,
+    "frontend_tests": 76,
+    "rust_tests": 42,
+    "layout_webkit_checks": 29,
+    "note": "Earlier checks on the exact source manifest; suites not repeated for packaging alone."
+  },
+  "not_executed": [
+    "Independent clean OS installation/uninstallation",
+    "Native RPM installation",
+    "Complete human accessibility/Orca; Windows/macOS qualification"
+  ]
+}

@@ -138,3 +138,11 @@ transforme pas les recettes restantes en réussites.
 
 Décision utilisateur du 11 octobre 2026 : conserver G3 ouverte avec ces preuves,
 sans VM propre disponible. Aucune dérogation à la checklist n’est appliquée.
+
+## Corrections de confort ultérieures
+
+Le dossier ci-dessus a été committé dans `70cd5dc`. Les corrections demandées
+ensuite sur les tableaux, les styles des diagrammes et la largeur persistante
+du sommaire sont décrites dans [READING_LAYOUT_REPORT](READING_LAYOUT_REPORT.md).
+Les recettes installées et hashes G3 restent des preuves historiques de
+`70cd5dc` ; elles ne qualifient pas ces changements ultérieurs. G3 reste ouverte.

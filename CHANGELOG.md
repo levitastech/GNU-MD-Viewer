@@ -6,6 +6,9 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
 
 ### Added
 
+- Largeur du sommaire réglable par glissement de sa bordure droite, mémorisée
+  entre les lancements ; réglage au clavier et réinitialisation par double-clic.
+
 - Entrées CLI (`--help`, `--version`, `--`), transfert à l’instance active,
   dépôt natif et métadonnées d’association des quatre extensions Markdown.
 - Recherche littérale dans le texte rendu et le code : casse ignorée, accents
@@ -14,6 +17,10 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
   réduction de mouvement ; prépaquets Linux internes DEB/RPM/AppImage configurés.
 
 ### Fixed
+
+- Tableaux larges défilables horizontalement, sans colonnes comprimées lettre
+  par lettre ; diagrammes Mermaid avec liaisons sans aplats noirs, libellés
+  centrés dans leurs cadres et dimensions des flèches conservées.
 
 - Saisie continue dans la recherche sous WebKit : focus et curseur conservés
   après sélection d’un résultat ; zoom courant annoncé par son contrôle accessible.

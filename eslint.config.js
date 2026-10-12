@@ -32,6 +32,8 @@ export default tseslint.config(
         Image: 'readonly',
         KeyboardEvent: 'readonly',
         MouseEvent: 'readonly',
+        PointerEvent: 'readonly',
+        ResizeObserver: 'readonly',
         performance: 'readonly',
         window: 'readonly',
       },

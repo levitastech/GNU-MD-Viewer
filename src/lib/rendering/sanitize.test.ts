@@ -70,6 +70,24 @@ describe('profils de sanitisation L04', () => {
     expect(clean).not.toMatch(/intrus|caché|foreignObject|href|https:/i);
   });
 
+  it('conserve les dimensions des flèches locales sans accepter de style ou URL externe', () => {
+    const clean = sanitizeMermaidSvg(
+      asUnsanitizedHtml(
+        '<svg><defs><marker id="arrow" markerWidth="8" markerHeight="6" markerUnits="userSpaceOnUse"><path d="M0 0L8 3L0 6Z"/></marker></defs><path marker-end="url(#arrow)" style="fill:url(https://example.test)"/><path marker-end="url(https://example.test)"/></svg>',
+      ),
+    );
+    const root = document.createElement('div');
+    root.innerHTML = clean;
+    const marker = root.querySelector('marker')!;
+    expect(marker.getAttribute('markerWidth')).toBe('8');
+    expect(marker.getAttribute('markerHeight')).toBe('6');
+    expect(marker.getAttribute('markerUnits')).toBe('userSpaceOnUse');
+    expect(root.querySelector('[marker-end]')?.getAttribute('marker-end')).toBe(
+      'url(#arrow)',
+    );
+    expect(clean).not.toMatch(/style|https:/);
+  });
+
   it('réduit le SVG Mermaid au profil passif retenu', () => {
     const clean = sanitizeMermaidSvg(
       asUnsanitizedHtml(`
