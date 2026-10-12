@@ -84,8 +84,20 @@ export function searchDocument(
   return { matches, total };
 }
 export function revealMatch(match: SearchMatch): void {
-  const selection = match.range.startContainer.ownerDocument?.getSelection();
+  const document = match.range.startContainer.ownerDocument;
+  const active = document?.activeElement;
+  const input = active instanceof HTMLInputElement ? active : null;
+  const caret = input?.selectionStart;
+  const end = input?.selectionEnd;
+  const direction = input?.selectionDirection;
+  const selection = document?.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(match.range);
   match.target.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+  // WebKit changes the keyboard selection when a document Range is selected,
+  // even while accessibility still reports the search input as focused.
+  if (input && caret != null && end != null) {
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(caret, end, direction ?? undefined);
+  }
 }

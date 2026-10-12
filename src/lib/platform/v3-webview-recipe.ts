@@ -114,7 +114,7 @@ export const runV3Recipe = async (): Promise<void> => {
         '--reader-zoom',
       ) === '110%' && article.innerHTML === sourceDom;
     requireElement<HTMLButtonElement>(
-      '[aria-label="Réinitialiser le zoom à 100 %"]',
+      '[aria-label^="Réinitialiser le zoom à 100 %"]',
     ).click();
     await tick();
     checks.reset =
@@ -333,7 +333,7 @@ export const runV3Recipe = async (): Promise<void> => {
         '--reader-zoom',
       ) === '200%' && increase.disabled;
     requireElement<HTMLButtonElement>(
-      '[aria-label="Réinitialiser le zoom à 100 %"]',
+      '[aria-label^="Réinitialiser le zoom à 100 %"]',
     ).click();
     await tick();
     checks.zoomstable =

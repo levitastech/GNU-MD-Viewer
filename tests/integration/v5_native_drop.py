@@ -4,20 +4,28 @@ Test-only driver: no WebView DOM event or custom path authorization command.
 Requires the native X11 session used by the V5 harness.
 """
 import ctypes
+import argparse
 from pathlib import Path
 import re
 import subprocess
-import sys
 import gi
 
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
-logs = Path(sys.argv[1])
-paths = [Path(value).resolve() for value in sys.argv[2:]]
-network = (logs / 'network.log').read_text(errors='replace')
-pid = re.search(r'^(\d+) connect\(', network, re.M).group(1)
+parser = argparse.ArgumentParser()
+parser.add_argument('--pid', type=int, help='Owned normal application PID, without a harness trace')
+parser.add_argument('logs', type=Path)
+parser.add_argument('paths', nargs='+', type=Path)
+arguments = parser.parse_args()
+logs = arguments.logs
+paths = [value.resolve() for value in arguments.paths]
+if arguments.pid is None:
+    network = (logs / 'network.log').read_text(errors='replace')
+    pid = re.search(r'^(\d+) connect\(', network, re.M).group(1)
+else:
+    pid = str(arguments.pid)
 windows = subprocess.check_output(['xwininfo', '-root', '-tree'], text=True)
 viewer = None
 for line in windows.splitlines():

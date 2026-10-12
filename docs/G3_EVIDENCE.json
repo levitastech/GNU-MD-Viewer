@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-11",
+  "base_commit": "5664b440e0909188945f12e1d5de3a39c6b1eaad",
+  "source_manifest": {
+    "path": "docs/G3_DIFF.sha256",
+    "sha256": "80b754ced89b70fe08e1ee9a0e63a6b114f192b7003bd5a56e6a34bf04742c67"
+  },
+  "version": "0.3.0",
+  "published": false,
+  "gate": "G3 open",
+  "user_decision": "Keep G3 open with current evidence; no independent clean Linux VM available",
+  "environment": {
+    "host": "Linux Mint 22.3 x86_64 X11",
+    "runtime": "Ubuntu Base 24.04.5 amd64 rootfs, Xephyr, isolated network namespace, normal release without harness",
+    "archive_sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
+    "packages": {
+      "libgtk-3-0t64": "3.24.41-4ubuntu1.3",
+      "libwebkit2gtk-4.1-0": "2.52.6-0ubuntu0.24.04.1",
+      "orca": "46.1-1ubuntu1"
+    },
+    "limitations": [
+      "Host kernel shared; ownership simulated for bootstrap",
+      "Preparation script syntax checked; no second full fresh bootstrap",
+      "Network unavailable during rootfs recipe; not proof of no connection attempts"
+    ]
+  },
+  "validation": {
+    "frontend": {
+      "passed": 75,
+      "files": 21
+    },
+    "check": "passed",
+    "lint": "passed",
+    "format": "passed",
+    "python_syntax": "passed",
+    "release_build": "passed",
+    "rust": "41 tests and Clippy inherited from V5; not rerun; Rust unchanged"
+  },
+  "installed_deb": {
+    "check_count": 38,
+    "checks": {
+      "installed_help_version": true,
+      "mime_md": {
+        "type": "text/markdown",
+        "desktop": "GNU-MD Viewer.desktop"
+      },
+      "mime_markdown": {
+        "type": "text/markdown",
+        "desktop": "GNU-MD Viewer.desktop"
+      },
+      "mime_mdown": {
+        "type": "text/markdown",
+        "desktop": "GNU-MD Viewer.desktop"
+      },
+      "mime_mkd": {
+        "type": "text/markdown",
+        "desktop": "GNU-MD Viewer.desktop"
+      },
+      "file_icon_md": true,
+      "double_click_cold_md": true,
+      "file_icon_mkd": true,
+      "double_click_hot_md": true,
+      "cold_reset_md": true,
+      "file_icon_markdown": true,
+      "double_click_cold_markdown": true,
+      "double_click_hot_markdown": true,
+      "cold_reset_markdown": true,
+      "file_icon_mdown": true,
+      "double_click_cold_mdown": true,
+      "double_click_hot_mdown": true,
+      "cold_reset_mdown": true,
+      "double_click_cold_mkd": true,
+      "double_click_hot_mkd": true,
+      "cold_reset_mkd": true,
+      "keyboard_document": true,
+      "ctrl_f": true,
+      "search_accent_sensitive": true,
+      "escape_search": true,
+      "zoom_200": true,
+      "window_640x480_zoom_200": true,
+      "zoom_reset": true,
+      "installed_native_multiple_drop": true,
+      "installed_multiple_drop_notice": true,
+      "installed_watch_start": true,
+      "installed_atomic_save": true,
+      "installed_invalid_utf8_preserves_document": true,
+      "installed_enriched_corpus": true,
+      "installed_mermaid_labels": true,
+      "installed_math": true,
+      "installed_diagram_fallback": true,
+      "document_hashes_unchanged": true
+    },
+    "uninstall": {
+      "purge": true,
+      "removed": [
+        "usr/bin/gnu-mdv",
+        "usr/share/applications/GNU-MD Viewer.desktop",
+        "usr/share/mime/packages/gnu-mdv-markdown.xml"
+      ],
+      "profile_files_unchanged": 111,
+      "handler_after_purge": {
+        "default_handler_after_purge": null
+      }
+    }
+  },
+  "appimage": {
+    "check_count": 5,
+    "checks": [
+      "help",
+      "version",
+      "relative cold heading FUSE",
+      "relative hot heading FUSE",
+      "absolute extraction startup without observed IP"
+    ],
+    "logs": "/tmp/gnu-mdv-appimage-native.oo4y47uv"
+  },
+  "orca": {
+    "version": "46.1",
+    "status": "unqualified",
+    "artifact": "intermediate DEB, not final",
+    "result": "Screen reader on observed; heading utterance after h failed; link navigation not executed; no human listening",
+    "logs": "/tmp/gnu-mdv-g3.eo95nc43/evidence/native-orca-unqualified"
+  },
+  "packages": [
+    {
+      "path": "src-tauri/target/release/bundle/deb/GNU-MD Viewer_0.3.0_amd64.deb",
+      "bytes": 4476878,
+      "sha256": "6d5fc8acb958813fb99a9c5c64153747e081b6ce8e2effa5606dab25eec48a5f",
+      "validation": "installed 38 native checks and purge passed in isolated rootfs; independent OS unqualified"
+    },
+    {
+      "path": "src-tauri/target/release/bundle/rpm/GNU-MD Viewer-0.3.0-1.x86_64.rpm",
+      "bytes": 4476290,
+      "sha256": "5e44428388ec153e9e2bead1c257549cbbeda900ba9fd08deb92a447ed9f084b",
+      "validation": "built only; native RPM target unavailable"
+    },
+    {
+      "path": "src-tauri/target/release/bundle/appimage/GNU-MD Viewer_0.3.0_amd64.AppImage",
+      "bytes": 85219832,
+      "sha256": "16dc0c01e36f6e42981505569e327d42627725fe2ec05b71b9d3897c6b5580a3",
+      "validation": "5 native smoke checks passed; relative extraction without OWD unqualified"
+    }
+  ],
+  "evidence": {
+    "native/result.json": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/native/result.json",
+      "sha256": "24551565e3df8191a9fcaf149c63c64d1751e05344f2d91774410a36186ecc84"
+    },
+    "uninstall-final.json": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/uninstall-final.json",
+      "sha256": "8b40336d72554e012dd9c4116bbc05f98a8ad58eaf0169222460f0367a9c233c"
+    },
+    "packages-final.tsv": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/packages-final.tsv",
+      "sha256": "8140241f7c6660eacacb37651f6834352a6a726679a4d57e57974688a7562bc5"
+    },
+    "dpkg-audit-final.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/dpkg-audit-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frontend-final-tests.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/frontend-final-tests.log",
+      "sha256": "283f2074ef7ce8c6f03df97128e2317d316b2fc4d1461cb210bb06478a1b83e0"
+    },
+    "check-final.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/check-final.log",
+      "sha256": "4a982c1bcee1e3e550d6110c67367b14346598ddf375c1ec9046630ef5a7432c"
+    },
+    "lint-final.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/lint-final.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    "format-final.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/format-final.log",
+      "sha256": "9aa4d0c27b7aa39f38af39db0873595a94ccc177ffd32b71ae5aeb1352a3f1c8"
+    },
+    "compile-final.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/compile-final.log",
+      "sha256": "c105f0be2b6d9ecde426fb0cc4f7a640944e61c182580409a94fad5e4bb84dd7"
+    },
+    "packages-final-build.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/packages-final-build.log",
+      "sha256": "28511718bcd1386f08aefbb6a537e2c9be645cc1dea6afec86130896ed494c47"
+    },
+    "appimage-final-smoke.log": {
+      "path": "/tmp/gnu-mdv-g3.eo95nc43/evidence/appimage-final-smoke.log",
+      "sha256": "468c0ffed29daf310b3cc180d1166ab4662703835de4db17216ca434d2097e7f"
+    }
+  },
+  "remaining": [
+    "Independent clean OS installed recipe",
+    "Complete integrated MVP corpus and human accessibility including screen reader",
+    "Windows/macOS deferred SG05; RPM native not qualified"
+  ]
+}

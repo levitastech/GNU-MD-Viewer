@@ -6,9 +6,9 @@ Construire un lecteur Markdown desktop hors ligne, rapide, fiable et sûr. Linux
 
 État constaté le 11 octobre 2026 après implémentation P3/V5 : lecteur Markdown
 sur Linux/X11/WebKitGTK ; L00–L18 clos. V5/L19–L22 sont implémentés et
-restent en qualification : associations/recettes installées et accessibilité
-humaine non exécutées ; G3 reste ouvert. La release `0.3.0` est en implémentation et non
-publiée. Preuves et limites : `docs/V5_REPORT.md`, `docs/V4_REPORT.md` et
+restent en qualification : recettes DEB en rootfs isolé exécutées, OS indépendant
+et accessibilité complète non qualifiés ; G3 reste ouvert. La release `0.3.0` est en implémentation et non
+publiée. Preuves et limites : `docs/G3_REPORT.md`, `docs/V5_REPORT.md`, `docs/V4_REPORT.md` et
 `docs/P2_G2_CLOSURE.md`. Aucun workflow CI ni support Windows/macOS qualifié.
 
 ## Reprise et portée de travail

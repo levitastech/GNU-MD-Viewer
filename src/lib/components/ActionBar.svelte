@@ -60,7 +60,8 @@
     <button
       type="button"
       onclick={onresetzoom}
-      aria-label="Réinitialiser le zoom à 100 %">{zoom} %</button
+      aria-label={`Réinitialiser le zoom à 100 % (zoom actuel : ${zoom} %)`}
+      >{zoom} %</button
     >
     <button
       type="button"

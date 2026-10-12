@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { searchDocument, revealMatch } from './document-search';
 import { renderMarkdown } from '../markdown/engine';
 import { sanitizeDocumentHtml } from './sanitize';
@@ -10,6 +10,29 @@ const rootFor = (html: string): HTMLElement => {
   return root;
 };
 describe('recherche littérale rendue L20', () => {
+  it('conserve le curseur de recherche lorsque la sélection déplace le focus', () => {
+    const root = rootFor('<p>École ECOLE</p>');
+    const input = document.createElement('input');
+    input.value = 'ec';
+    document.body.prepend(input);
+    input.focus();
+    input.setSelectionRange(2, 2);
+    const selection = window.getSelection()!;
+    const addRange = selection.addRange.bind(selection);
+    const spy = vi.spyOn(selection, 'addRange').mockImplementation((range) => {
+      input.blur();
+      addRange(range);
+    });
+    try {
+      revealMatch(searchDocument(root, 'ec').matches[0]!);
+      expect(document.activeElement).toBe(input);
+      expect(input.value).toBe('ec');
+      expect([input.selectionStart, input.selectionEnd]).toEqual([2, 2]);
+      expect(root.innerHTML).toBe('<p>École ECOLE</p>');
+    } finally {
+      spy.mockRestore();
+    }
+  });
   it('traverse les spans sans altérer code, attributs ou liens', () => {
     const root = rootFor(
       '<pre><code><span>Con</span>st café</code></pre><p><a data-mdv-link="secret.md">CONST</a></p>',

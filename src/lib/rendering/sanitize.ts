@@ -15,6 +15,8 @@ const URL_ATTRIBUTES = [
 ];
 
 const SVG_TAGS = [
+  // KEEP_CONTENT=false drops forbidden subtrees; text must be allowed explicitly.
+  '#text',
   'circle',
   'clipPath',
   'defs',

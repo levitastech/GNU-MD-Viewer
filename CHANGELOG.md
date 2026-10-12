@@ -15,6 +15,10 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
 
 ### Fixed
 
+- Saisie continue dans la recherche sous WebKit : focus et curseur conservés
+  après sélection d’un résultat ; zoom courant annoncé par son contrôle accessible.
+- Libellés texte des diagrammes Mermaid conservés par la sanitisation SVG,
+  avec suppression maintenue des conteneurs et contenus actifs interdits.
 - Saisie IME préservée dans le champ de recherche, sans interception de la
   touche Entrée pendant une composition.
 - Lanceur AppImage compatible avec les options CLI et chemins relatifs depuis

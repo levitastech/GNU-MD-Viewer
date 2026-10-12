@@ -58,6 +58,18 @@ describe('profils de sanitisation L04', () => {
     expect(clean).toContain('sans schéma');
   });
 
+  it('conserve le texte SVG passif et retire les conteneurs interdits entiers', () => {
+    const clean = sanitizeMermaidSvg(
+      asUnsanitizedHtml(
+        '<svg><title>Diagramme</title><text><tspan>Début &amp; Fin</tspan></text><foreignObject><svg><text>intrus</text></svg></foreignObject><a href="https://example.test"><text>caché</text></a></svg>',
+      ),
+    );
+    const container = document.createElement('div');
+    container.innerHTML = clean;
+    expect(container.textContent).toBe('DiagrammeDébut & Fin');
+    expect(clean).not.toMatch(/intrus|caché|foreignObject|href|https:/i);
+  });
+
   it('réduit le SVG Mermaid au profil passif retenu', () => {
     const clean = sanitizeMermaidSvg(
       asUnsanitizedHtml(`

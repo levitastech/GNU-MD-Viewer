@@ -130,3 +130,8 @@ et ses assets sont incorporés au binaire. Recompiler normalement sans variable
 locaux sous `src-tauri/target/release/bundle/`, jamais des publications.
 L’extraction d’un DEB et un smoke local ne remplacent pas une installation sur
 un OS propre. État détaillé et recettes restantes : [V5_REPORT](V5_REPORT.md).
+
+Les scripts `prepare_g3_rootfs.py` et `run_g3_rootfs.py` préparent un profil
+jetable et pilotent le DEB installé par X11/AT-SPI. Commandes, preuves et limites
+(noyau partagé, propriétaires simulés à la préparation, recette Orca) :
+[G3_REPORT](G3_REPORT.md). Ils ne qualifient pas une VM indépendante.

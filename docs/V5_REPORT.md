@@ -262,3 +262,14 @@ fixtures, aucun document utilisateur. Cette observation automatisée ne qualifie
 pas l’expérience d’un lecteur d’écran humain. Les premiers échecs de launcher,
 de CWD et d’initialisation du pont AT-SPI ont été conservés dans les logs locaux ;
 seule la répétition finale réussie est utilisée comme preuve du paquet courant.
+
+## Qualification G3 ultérieure
+
+Les preuves et inventaires V5 ci-dessus sont historiques, rattachés au commit
+`5664b44`. Les chemins d’artefacts locaux peuvent maintenant contenir des
+reconstructions ultérieures. Le [rapport G3](G3_REPORT.md) et son inventaire
+`G3_EVIDENCE.json` identifient le diff et les paquets courants, les défauts
+trouvés en recette installée (focus de recherche, valeur accessible du zoom,
+texte SVG Mermaid), leurs corrections et les recettes encore non qualifiées.
+La vérification V4/V5 du nombre de SVG ne prouvait pas la lisibilité de leurs
+libellés ; cette limite est désormais couverte par une régression dédiée.

@@ -44,6 +44,10 @@ Le code du projet est prévu sous [licence MIT](LICENSE). « GNU » dans le nom 
 
 P3/V4 (L14–L18) est clos sur la matrice automatisée Linux pour `0.3.0` non publiée : [rapport V4](docs/V4_REPORT.md). V5/L19–L22 est implémentée et en qualification ; G3 reste ouverte. Voir [rapport V5](docs/V5_REPORT.md).
 
+La [qualification G3 en cours](docs/G3_REPORT.md) ajoute les recettes du DEB
+installé en rootfs isolé et les corrections constatées ; la recette sur OS
+indépendant et la validation complète d’accessibilité restent à réaliser.
+
 Maths : `\(…\)` en ligne, `$$` ou `\[…\]` sur des lignes séparées ; dollars simples conservés. Mermaid : flowcharts et séquences, sans directives ni interactions ; autres familles en source. Voir [critères de lecture](docs/ACCEPTANCE.md).
 
 ## Entrées V5
