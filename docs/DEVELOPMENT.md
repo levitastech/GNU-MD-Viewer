@@ -176,6 +176,10 @@ La recette utilise un profil temporaire, lit les titres affichés par AT-SPI et
 vérifie les dimensions côté X11. Elle ouvre un troisième document par le
 sélecteur natif, ferme le premier processus et vérifie les deux autres
 lectures, les récents communs, la restauration de la taille et le sommaire.
+Elle active ensuite les onglets depuis les paramètres, vérifie le changement
+d’onglet au clavier, le retour à la position et à la recherche précédentes,
+la conservation des lectures après une ouverture invalide, la fermeture d’un
+onglet et la persistance du mode au redémarrage.
 
 Les scripts `prepare_g3_rootfs.py` et `run_g3_rootfs.py` préparent un profil
 jetable et pilotent le DEB installé par X11/AT-SPI. Ajouter `--corpus` à la

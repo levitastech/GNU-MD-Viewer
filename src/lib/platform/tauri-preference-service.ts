@@ -1,10 +1,11 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { ThemeMode } from '../state/reading-preferences';
+import type { DocumentLayout, ThemeMode } from '../state/reading-preferences';
 export interface ReadingPreferences {
   readonly theme: ThemeMode;
   readonly zoom: number;
   readonly tocVisible: boolean;
   readonly tocWidth: number;
+  readonly documentLayout: DocumentLayout;
 }
 export interface Recent {
   readonly id: string;

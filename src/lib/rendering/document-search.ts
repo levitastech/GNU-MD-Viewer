@@ -84,8 +84,17 @@ export function searchDocument(
   }
   return { matches, total };
 }
-export function revealMatch(match: SearchMatch): (() => void) | undefined {
-  match.target.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+export interface DocumentSearchState {
+  readonly query: string;
+  readonly index: number;
+}
+
+export function revealMatch(
+  match: SearchMatch,
+  scroll = true,
+): (() => void) | undefined {
+  if (scroll)
+    match.target.scrollIntoView?.({ block: 'center', behavior: 'instant' });
   const highlights = globalThis.CSS?.highlights;
   if (highlights && typeof Highlight === 'function') {
     highlights.set(SEARCH_HIGHLIGHT, new Highlight(match.range));

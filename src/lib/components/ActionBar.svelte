@@ -1,46 +1,32 @@
 <script lang="ts">
-  import type { ThemeMode } from '../state/reading-preferences';
-  interface Props {
-    title: string | null;
-    busy: boolean;
-    onopen: () => void;
-    onopennew: () => void;
-    openingNewWindow: boolean;
-    showToc: boolean;
-    tocVisible: boolean;
-    ontoc: () => void;
-    onextend: () => void;
-    onclose: () => void;
-    onreload: () => void;
-    onzoom: (delta: number) => void;
-    ontheme: (theme: ThemeMode) => void;
-    onresetzoom: () => void;
-    onsearch: () => void;
-    onhelp: () => void;
-    theme: ThemeMode;
-    zoom: number;
-  }
+  import type { DocumentLayout } from '../state/reading-preferences';
+  import IconButton from './IconButton.svelte';
 
   let {
     title,
     busy,
+    showTabs,
+    documentLayout,
     onopen,
     onopennew,
-    openingNewWindow,
-    showToc,
-    tocVisible,
-    ontoc,
     onextend,
     onclose,
     onreload,
-    onzoom,
-    ontheme,
-    onresetzoom,
     onsearch,
-    onhelp,
-    theme,
-    zoom,
-  }: Props = $props();
+    onsettings,
+  }: {
+    title: string | null;
+    busy: boolean;
+    showTabs: boolean;
+    documentLayout: DocumentLayout;
+    onopen: () => void;
+    onopennew: () => void;
+    onextend: () => void;
+    onclose: () => void;
+    onreload: () => void;
+    onsearch: () => void;
+    onsettings: () => void;
+  } = $props();
 </script>
 
 <header class="action-bar">
@@ -48,80 +34,48 @@
     <span class="brand-mark" aria-hidden="true">M↓</span>
     <span>GNU-MD Viewer</span>
   </div>
-  <p class="document-name" title={title ?? undefined}>
-    {title ?? 'Aucun document ouvert'}
+  <p class="document-name" title={!showTabs ? (title ?? undefined) : undefined}>
+    {showTabs ? '' : (title ?? 'Aucun document ouvert')}
   </p>
   <div class="actions">
-    {#if showToc}
-      <button
-        id="toggle-toc"
-        type="button"
-        aria-controls="table-of-contents"
-        aria-expanded={tocVisible}
-        title={tocVisible ? 'Masquer le sommaire' : 'Afficher le sommaire'}
-        onclick={ontoc}>Sommaire {tocVisible ? '−' : '+'}</button
-      >
-    {/if}
-    <select
-      aria-label="Thème de lecture"
-      value={theme}
-      onchange={(event) => ontheme(event.currentTarget.value as ThemeMode)}
-    >
-      <option value="system">Système</option>
-      <option value="light">Clair</option>
-      <option value="dark">Sombre</option>
-    </select>
-    <button
-      type="button"
-      onclick={() => onzoom(-10)}
-      disabled={zoom <= 80}
-      aria-label="Réduire le zoom">A−</button
-    >
-    <button
-      type="button"
-      onclick={onresetzoom}
-      aria-label={`Réinitialiser le zoom à 100 % (zoom actuel : ${zoom} %)`}
-      >{zoom} %</button
-    >
-    <button
-      type="button"
-      onclick={() => onzoom(10)}
-      disabled={zoom >= 200}
-      aria-label="Augmenter le zoom">A+</button
-    >
-    <button
-      type="button"
+    <IconButton
+      id="open-document"
+      icon="open"
       class="primary"
+      label={busy ? 'Ouverture…' : 'Ouvrir'}
       onclick={onopen}
-      disabled={busy || openingNewWindow}
-    >
-      {busy ? 'Ouverture…' : 'Ouvrir'}
-    </button>
-    <button
-      type="button"
+      disabled={busy}
+    />
+    <IconButton
+      icon={documentLayout === 'tabs' ? 'tab' : 'window'}
+      label={documentLayout === 'tabs' ? 'Nouvel onglet…' : 'Nouvelle fenêtre…'}
       onclick={onopennew}
-      disabled={busy || openingNewWindow}
-    >
-      Nouvelle fenêtre…
-    </button>
-    <button type="button" onclick={onhelp}>Aide</button>
+      disabled={busy}
+    />
     {#if title}
-      <button type="button" onclick={onsearch} class="search-document"
-        >Rechercher</button
-      >
-      <button
-        type="button"
+      <IconButton
+        icon="search"
+        label="Rechercher"
+        class="search-document"
+        onclick={onsearch}
+      />
+      <IconButton
+        icon="reload"
+        label="Recharger"
         class="reload-document"
+        onclick={onreload}
         disabled={busy}
-        onclick={onreload}>Recharger</button
-      >
-      <button
-        type="button"
+      />
+      <IconButton
+        icon="folder"
+        label="Étendre le dossier autorisé"
         onclick={onextend}
         disabled={busy}
-        aria-label="Étendre le dossier autorisé">Dossier autorisé…</button
-      >
-      <button type="button" onclick={onclose} disabled={busy}>Fermer</button>
+      />
+      {#if !showTabs}
+        <IconButton icon="close" label="Fermer le document" onclick={onclose} />
+      {/if}
     {/if}
+    <IconButton icon="settings" label="Paramètres" onclick={onsettings} />
   </div>
 </header>

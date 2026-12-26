@@ -229,8 +229,14 @@ try:
     key('0', ['Control_L'])
     for _ in range(10):
         key('equal', ['Control_L'])
+    settings = named('Paramètres')
     def zoom_text():
+        if settings is not None:
+            assert settings.get_action_iface().do_action(0)
+            wait(lambda: named('Fermer les paramètres') is not None, 'settings_zoom_visible')
         value = next(node.get_name() for node in tree() if node.get_name().startswith('Réinitialiser le zoom à 100 %'))
+        if settings is not None:
+            key('Escape')
         (logs / 'zoom-text.txt').write_text(str(value))
         return value
     wait(lambda: 'zoom actuel : 200 %' in zoom_text(), 'zoom_200')
@@ -339,9 +345,9 @@ try:
         open_fixture('headings-search.md', 'Été à Alger')
         wait(lambda: sum(role == 'heading' and title == 'Même titre' for role, title in names()) == 2, 'duplicate_headings')
         key('t', ['Control_L'])
-        wait(lambda: named('Sommaire +') is not None, 'toc_hide_keyboard')
+        wait(lambda: named('Afficher le sommaire') is not None or named('Sommaire +') is not None, 'toc_hide_keyboard')
         key('t', ['Control_L'])
-        wait(lambda: named('Sommaire −') is not None, 'toc_show_keyboard')
+        wait(lambda: named('Masquer le sommaire') is not None or named('Sommaire −') is not None, 'toc_show_keyboard')
         target = next(node for node in tree() if node.get_role_name() == 'push button' and node.get_name() == 'Niveau six')
         assert target.get_component_iface().grab_focus()
         key('Return')

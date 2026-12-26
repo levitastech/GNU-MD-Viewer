@@ -1,6 +1,8 @@
 export type Command =
   | 'open'
   | 'open-new-window'
+  | 'next-tab'
+  | 'previous-tab'
   | 'close'
   | 'search'
   | 'reload'
@@ -19,6 +21,8 @@ export function keyboardCommand(
     ? event.metaKey && !event.ctrlKey
     : event.ctrlKey && !event.metaKey;
   const key = event.key.toLowerCase();
+  if (key === 'tab' && event.ctrlKey && !event.metaKey)
+    return event.shiftKey ? 'previous-tab' : 'next-tab';
   if (key === 'f1' && !event.ctrlKey && !event.metaKey) return 'help';
   if (!modifier) return null;
   // Find is deliberately available while typing, to return focus to its field.

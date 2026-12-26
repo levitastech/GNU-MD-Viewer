@@ -22,6 +22,14 @@ pub enum Theme {
     Dark,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DocumentLayout {
+    #[default]
+    Windows,
+    Tabs,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadingPreferences {
@@ -30,6 +38,8 @@ pub struct ReadingPreferences {
     pub toc_visible: bool,
     #[serde(default = "default_toc_width")]
     pub toc_width: u16,
+    #[serde(default)]
+    pub document_layout: DocumentLayout,
 }
 fn default_toc_width() -> u16 {
     320
@@ -41,6 +51,7 @@ impl Default for ReadingPreferences {
             zoom: 100,
             toc_visible: true,
             toc_width: default_toc_width(),
+            document_layout: DocumentLayout::default(),
         }
     }
 }
@@ -62,6 +73,7 @@ pub struct ReadingUpdate {
     zoom: Option<u16>,
     toc_visible: Option<bool>,
     toc_width: Option<u16>,
+    document_layout: Option<DocumentLayout>,
 }
 impl ReadingUpdate {
     fn apply(self, current: &mut ReadingPreferences) -> Result<(), AppError> {
@@ -69,6 +81,7 @@ impl ReadingUpdate {
         current.zoom = self.zoom.unwrap_or(current.zoom);
         current.toc_visible = self.toc_visible.unwrap_or(current.toc_visible);
         current.toc_width = self.toc_width.unwrap_or(current.toc_width);
+        current.document_layout = self.document_layout.unwrap_or(current.document_layout);
         current.validate()
     }
 }
@@ -440,12 +453,17 @@ mod tests {
                 zoom: Some(150),
                 toc_visible: Some(false),
                 toc_width: Some(420),
+                document_layout: Some(DocumentLayout::Tabs),
             })
             .unwrap();
         let restored = PreferenceStore::load(path.clone());
         assert_eq!(restored.view().reading.zoom, 150);
         assert!(!restored.view().reading.toc_visible);
         assert_eq!(restored.view().reading.toc_width, 420);
+        assert_eq!(
+            restored.view().reading.document_layout,
+            DocumentLayout::Tabs
+        );
         // An interrupted unrelated temporary file must never replace the last complete JSON.
         fs::write(dir.path().join(".preferences-abandoned.tmp"), "partial").unwrap();
         assert_eq!(PreferenceStore::load(path.clone()).view().reading.zoom, 150);
@@ -462,6 +480,7 @@ mod tests {
         let store = PreferenceStore::load(path.clone());
         let reading = store.view().reading;
         assert_eq!(reading.toc_width, 320);
+        assert_eq!(reading.document_layout, DocumentLayout::Windows);
         assert_eq!(reading.zoom, 130);
         assert!(!reading.toc_visible);
         for width in [0, 191, 601, u16::MAX] {

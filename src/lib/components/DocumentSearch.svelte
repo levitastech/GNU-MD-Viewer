@@ -4,32 +4,44 @@
   import {
     searchDocument,
     revealMatch,
+    type DocumentSearchState,
     type SearchMatch,
   } from '../rendering/document-search';
-  let { onclose }: { onclose: () => void } = $props();
+  import IconButton from './IconButton.svelte';
+  let {
+    initial,
+    onchange,
+    onclose,
+  }: {
+    initial: DocumentSearchState;
+    onchange: (state: DocumentSearchState) => void;
+    onclose: () => void;
+  } = $props();
   let query = $state('');
   let matches = $state<SearchMatch[]>([]);
   let index = $state(-1);
   let total = $state(0);
-  let input: HTMLInputElement;
   let timer: number | undefined;
-  const schedule = (): void => {
+  let revealPending = false;
+  const schedule = (scroll = false): void => {
+    revealPending ||= scroll;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       timer = undefined;
-      calculate();
+      calculate(revealPending ? 0 : index, revealPending);
+      revealPending = false;
     }, 100);
   };
-  let root: HTMLElement | null = null;
   let previousRoot: HTMLElement | null = null;
   let clearMatch: (() => void) | undefined;
-  const showMatch = (): void => {
+  const showMatch = (scroll: boolean): void => {
     clearMatch?.();
     const match = matches[index];
-    clearMatch = match ? revealMatch(match) : undefined;
+    clearMatch = match ? revealMatch(match, scroll) : undefined;
+    onchange({ query, index });
   };
-  const calculate = (): void => {
-    root = document.querySelector<HTMLElement>('.document');
+  const calculate = (preferredIndex: number, scroll: boolean): void => {
+    const root = document.querySelector<HTMLElement>('.document');
     if (root !== previousRoot) {
       query = '';
       previousRoot = root;
@@ -39,19 +51,22 @@
       : { matches: [], total: 0 };
     matches = result.matches;
     total = result.total;
-    index = matches.length ? 0 : -1;
-    showMatch();
+    index = matches.length
+      ? Math.min(matches.length - 1, Math.max(0, preferredIndex))
+      : -1;
+    showMatch(scroll);
   };
   const move = (delta: number): void => {
     if (!matches.length) return;
     index = (index + delta + matches.length) % matches.length;
-    showMatch();
+    showMatch(true);
   };
   onMount(() => {
     const release = trackLifecycle('search');
-    input.focus();
-    calculate();
-    const observer = new window.MutationObserver(schedule);
+    previousRoot = document.querySelector<HTMLElement>('.document');
+    query = initial.query;
+    calculate(initial.index, false);
+    const observer = new window.MutationObserver(() => schedule());
     observer.observe(document.querySelector('.reader')!, {
       childList: true,
       subtree: true,
@@ -74,11 +89,11 @@
   <label for="document-query">Rechercher</label>
   <input
     id="document-query"
-    bind:this={input}
     bind:value={query}
     oninput={(event) => {
       query = event.currentTarget.value;
-      schedule();
+      onchange({ query, index: 0 });
+      schedule(true);
     }}
     onkeydown={(event) => {
       if (event.isComposing) return;
@@ -87,7 +102,8 @@
         if (timer !== undefined) {
           window.clearTimeout(timer);
           timer = undefined;
-          calculate();
+          calculate(revealPending ? 0 : index, revealPending);
+          revealPending = false;
         }
         move(event.shiftKey ? -1 : 1);
       }
@@ -101,19 +117,17 @@
   {#if total > matches.length}<span
       >Navigation limitée aux {matches.length} premiers résultats.</span
     >{/if}
-  <button
-    type="button"
+  <IconButton
+    icon="up"
     disabled={!matches.length}
     onclick={() => move(-1)}
-    aria-label="Résultat précédent">Précédent</button
-  >
-  <button
-    type="button"
+    label="Résultat précédent"
+  />
+  <IconButton
+    icon="down"
     disabled={!matches.length}
     onclick={() => move(1)}
-    aria-label="Résultat suivant">Suivant</button
-  >
-  <button type="button" onclick={onclose} aria-label="Fermer la recherche"
-    >Fermer</button
-  >
+    label="Résultat suivant"
+  />
+  <IconButton icon="close" label="Fermer la recherche" onclick={onclose} />
 </div>

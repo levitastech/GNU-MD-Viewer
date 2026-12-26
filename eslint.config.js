@@ -26,6 +26,7 @@ export default tseslint.config(
         Element: 'readonly',
         Event: 'readonly',
         getComputedStyle: 'readonly',
+        HTMLDialogElement: 'readonly',
         HTMLDivElement: 'readonly',
         HTMLElement: 'readonly',
         HTMLInputElement: 'readonly',

@@ -5,6 +5,7 @@
     MIN_TOC_WIDTH,
   } from '../state/toc-width';
   import type { HeadingEntry } from '../contracts/document';
+  import IconButton from './IconButton.svelte';
 
   interface Props {
     width?: number;
@@ -14,6 +15,7 @@
     onselect: (heading: HeadingEntry) => void;
     active: string | null;
     visible?: boolean;
+    ontoggle: () => void;
   }
 
   let {
@@ -24,6 +26,7 @@
     onselect,
     active,
     visible = true,
+    ontoggle,
   }: Props = $props();
   let pane = $state<HTMLElement>();
   let actualWidth = $state(DEFAULT_TOC_WIDTH);
@@ -87,59 +90,65 @@
 </script>
 
 {#if headings.length > 0}
-  <div
-    class="toc-pane"
-    class:resizing={drag !== null}
-    bind:this={pane}
-    inert={!visible}
-  >
-    <nav
-      id="table-of-contents"
-      class="table-of-contents"
-      aria-label="Table des matières"
-    >
-      <p>Table des matières</p>
-      <ol>
-        {#each headings as heading (heading.id)}
-          <li style:--heading-level={heading.level}>
-            <button
-              type="button"
-              aria-current={heading.id === active ? 'location' : undefined}
-              onclick={() => onselect(heading)}
-            >
-              {heading.text || 'Section sans titre'}
-            </button>
-          </li>
-        {/each}
-      </ol>
-    </nav>
-    <!-- WAI-ARIA window splitter: focusable separator with arrow-key resizing. -->
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-    <div
-      class="toc-resizer"
-      role="separator"
-      aria-label="Largeur du sommaire"
-      aria-orientation="vertical"
+  <div class="toc-pane" class:resizing={drag !== null} bind:this={pane}>
+    <IconButton
+      id="toggle-toc"
+      class="toc-toggle"
+      icon={visible ? 'collapse' : 'expand'}
+      label={visible ? 'Masquer le sommaire' : 'Afficher le sommaire'}
+      aria-expanded={visible}
       aria-controls="table-of-contents"
-      aria-valuemin={MIN_TOC_WIDTH}
-      aria-valuemax={maxWidth}
-      aria-valuenow={actualWidth}
-      aria-valuetext={`${actualWidth} pixels`}
-      tabindex="0"
-      title="Glisser pour ajuster · Flèches gauche/droite · Double-clic pour réinitialiser"
-      onpointerdown={startResize}
-      onpointermove={(event) => {
-        if (drag && event.pointerId === drag.id)
-          resize(drag.width + event.clientX - drag.start);
-      }}
-      onpointerup={(event) => endResize(event)}
-      onpointercancel={(event) => endResize(event, true)}
-      onlostpointercapture={(event) => endResize(event)}
-      onkeydown={resizeKey}
-      ondblclick={() => {
-        onwidth(DEFAULT_TOC_WIDTH);
-        onwidthcommit();
-      }}
-    ></div>
+      onclick={ontoggle}
+    />
+    <div class="toc-content" inert={!visible}>
+      <nav
+        id="table-of-contents"
+        class="table-of-contents"
+        aria-label="Table des matières"
+      >
+        <p>Table des matières</p>
+        <ol>
+          {#each headings as heading (heading.id)}
+            <li style:--heading-level={heading.level}>
+              <button
+                type="button"
+                aria-current={heading.id === active ? 'location' : undefined}
+                onclick={() => onselect(heading)}
+              >
+                {heading.text || 'Section sans titre'}
+              </button>
+            </li>
+          {/each}
+        </ol>
+      </nav>
+      <!-- WAI-ARIA window splitter: focusable separator with arrow-key resizing. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+      <div
+        class="toc-resizer"
+        role="separator"
+        aria-label="Largeur du sommaire"
+        aria-orientation="vertical"
+        aria-controls="table-of-contents"
+        aria-valuemin={MIN_TOC_WIDTH}
+        aria-valuemax={maxWidth}
+        aria-valuenow={actualWidth}
+        aria-valuetext={`${actualWidth} pixels`}
+        tabindex="0"
+        title="Glisser pour ajuster · Flèches gauche/droite · Double-clic pour réinitialiser"
+        onpointerdown={startResize}
+        onpointermove={(event) => {
+          if (drag && event.pointerId === drag.id)
+            resize(drag.width + event.clientX - drag.start);
+        }}
+        onpointerup={(event) => endResize(event)}
+        onpointercancel={(event) => endResize(event, true)}
+        onlostpointercapture={(event) => endResize(event)}
+        onkeydown={resizeKey}
+        ondblclick={() => {
+          onwidth(DEFAULT_TOC_WIDTH);
+          onwidthcommit();
+        }}
+      ></div>
+    </div>
   </div>
 {/if}

@@ -187,7 +187,7 @@ Les sources de fallback et diagnostics d’enrichissement réellement affichés
 restent recherchables ; seules les sources internes et sorties SVG/MathML/KaTeX
 rendues sont exclues.
 
-## Lecture dans plusieurs processus
+## Lecture dans les fenêtres et les onglets
 
 Chaque invocation du binaire démarre un lecteur indépendant. La commande
 **Nouvelle fenêtre…** ouvre un dialogue natif, puis transmet le chemin choisi au
@@ -195,11 +195,22 @@ binaire courant, ou au lanceur AppImage pour lui laisser gérer son montage.
 La commande ne reçoit aucun chemin de la WebView. Le processus lancé
 réautorise le fichier par le pipeline natif habituel. Deux fenêtres peuvent
 lire le même fichier. Chaque processus possède ses sessions, son rendu, sa
-surveillance et ses ressources. Le dialogue **Ouvrir**, les récents, le dépôt,
-les liens relatifs et les événements d’ouverture macOS reçus par un processus
-utilisent sa fenêtre courante. Le mode onglets reste une évolution distincte.
+surveillance et ses ressources. En mode **Fenêtres indépendantes**, **Ouvrir**,
+les récents et le dépôt utilisent la fenêtre courante.
 
-Les préférences, les récents et la taille de fenêtre partagent le JSON v1. Un
+En mode **Onglets**, ces trois entrées et **Nouvel onglet…** ouvrent un onglet
+dans la fenêtre. Un échec ou une annulation conserve les onglets ouverts.
+Les liens locaux et les rechargements utilisent la session de l’onglet actif,
+avec ses autorisations natives. Chaque onglet conserve son contrôleur, son
+rendu sanitisé, sa recherche et sa position. Seul l’onglet visible monte
+l’article et surveille le fichier. La surveillance reprend à l’activation.
+Fermer un onglet libère sa session native et ses ressources. Un changement
+de mode s’applique aux prochaines ouvertures et les onglets déjà ouverts
+restent accessibles.
+
+Le mode d’ouverture, les autres préférences, les récents et la taille de fenêtre
+partagent le JSON v1. Un profil antérieur utilise le mode fenêtres
+indépendantes. Un
 verrou de fichier stable sérialise la relecture, la mise à jour et le
 remplacement atomique du profil. Une commande de préférence modifie uniquement
 le champ concerné. Les récents sont relus à l’ouverture du volet et au retour

@@ -2,6 +2,24 @@
 
 Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les changements visibles sont consignés à la main, sans déduire mécaniquement les versions des commits.
 
+## [0.5.1-unreleased]
+
+### Added
+
+- Paramètre persistant pour choisir entre les onglets dans la fenêtre et les
+  fenêtres indépendantes. Chaque onglet conserve sa recherche, sa position et
+  sa session de lecture. Les onglets se parcourent au clavier et se ferment
+  individuellement.
+- Panneau **Paramètres** accessible par l’icône d’engrenage, avec le mode
+  d’ouverture, le thème, le zoom et les réglages du sommaire.
+
+### Changed
+
+- Les actions de la barre d’outils et de la recherche utilisent des icônes
+  accompagnées d’un nom accessible et d’une infobulle.
+- La commande de repli du sommaire est intégrée au volet. Une petite icône
+  reste sur son bord gauche pour le rouvrir.
+
 ## [0.5.0-unreleased]
 
 ### Added

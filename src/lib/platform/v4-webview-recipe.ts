@@ -22,6 +22,12 @@ export const runV4Recipe = async (): Promise<void> => {
     );
   };
   const preferences = new TauriPreferenceService();
+  const settings = () =>
+    document.querySelector<HTMLDialogElement>('.reader-settings')!;
+  const openSettings = () =>
+    document
+      .querySelector<HTMLButtonElement>('[aria-label="Paramètres"]')!
+      .click();
   const report = (prefix: string): void => {
     const beacon = new Image();
     beacon.src = convertFileSrc(
@@ -49,7 +55,7 @@ export const runV4Recipe = async (): Promise<void> => {
       );
       checks.recentrestored = true;
       checks.tocrestored =
-        document.querySelector('.table-of-contents ol') === null;
+        document.querySelector('.toc-content[inert]') !== null;
       document
         .querySelector<HTMLButtonElement>('[aria-label^="Retirer "]')!
         .click();
@@ -124,12 +130,14 @@ export const runV4Recipe = async (): Promise<void> => {
     checks.unknown =
       root.querySelector('code.language-inconnu')?.textContent ===
         '<img onerror="danger">\n' && !root.querySelector('code img');
-    const theme = document.querySelector<HTMLSelectElement>('.actions select')!;
+    openSettings();
+    const theme = settings().querySelector<HTMLSelectElement>('#reader-theme')!;
     const before = new Set(
       Array.from(root.querySelectorAll('svg'), (svg) => svg.id),
     );
     theme.value = 'dark';
     theme.dispatchEvent(new Event('change', { bubbles: true }));
+    settings().close();
     await wait(() =>
       Array.from(root.querySelectorAll('svg')).every(
         (svg) => !before.has(svg.id),
@@ -206,16 +214,13 @@ export const runV4Recipe = async (): Promise<void> => {
     document.querySelector<HTMLButtonElement>('.open-recent')!.click();
     await wait(() => document.querySelector('.document') !== previous);
     checks.recentopen = true;
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="Augmenter le zoom"]')!
-      .click();
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="Augmenter le zoom"]')!
-      .click();
-    document
-      .querySelector<HTMLButtonElement>('.table-of-contents > button')!
-      .click();
-    await wait(() => document.querySelector('.table-of-contents ol') === null);
+    openSettings();
+    const zoom = settings().querySelector<HTMLInputElement>('#reader-zoom')!;
+    zoom.value = '120';
+    zoom.dispatchEvent(new Event('change', { bubbles: true }));
+    settings().close();
+    document.querySelector<HTMLButtonElement>('#toggle-toc')!.click();
+    await wait(() => document.querySelector('.toc-content[inert]') !== null);
     const deadline = performance.now() + 5000;
     while (true) {
       const view = await preferences.load();

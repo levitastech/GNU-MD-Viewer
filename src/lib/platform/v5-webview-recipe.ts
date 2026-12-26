@@ -64,7 +64,9 @@ export const runV5Recipe = async (): Promise<void> => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await wait(
       () =>
-        document.querySelector('output')?.textContent?.includes('/ 3') ?? false,
+        document
+          .querySelector('.document-search output')
+          ?.textContent?.includes('/ 3') ?? false,
     );
     checks.search = currentText()?.toLowerCase() === 'const';
     checks.caret =
@@ -79,7 +81,11 @@ export const runV5Recipe = async (): Promise<void> => {
         cancelable: true,
       }),
     );
-    await wait(() => document.querySelector('output')?.textContent === '2 / 3');
+    await wait(
+      () =>
+        document.querySelector('.document-search output')?.textContent ===
+        '2 / 3',
+    );
     checks.next =
       !first ||
       (currentMatch() !== first && currentText()?.toLowerCase() === 'const');
@@ -93,15 +99,24 @@ export const runV5Recipe = async (): Promise<void> => {
     );
     await tick();
     checks.previous =
-      document.querySelector('output')?.textContent === '1 / 3' &&
+      document.querySelector('.document-search output')?.textContent ===
+        '1 / 3' &&
       (!first || currentMatch() === first);
     input.value = 'ecole';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(() => document.querySelector('output')?.textContent === '0 / 0');
+    await wait(
+      () =>
+        document.querySelector('.document-search output')?.textContent ===
+        '0 / 0',
+    );
     checks.accents = !currentMatch();
     input.value = 'greeting';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(() => document.querySelector('output')?.textContent === '1 / 1');
+    await wait(
+      () =>
+        document.querySelector('.document-search output')?.textContent ===
+        '1 / 1',
+    );
     checks.code = currentText() === 'greeting';
     checks.intact =
       root.querySelector('svg') !== null &&
@@ -151,7 +166,11 @@ export const runV5Recipe = async (): Promise<void> => {
       document.querySelector<HTMLInputElement>('#document-query')!;
     reloadQuery.value = 'greeting';
     reloadQuery.dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(() => document.querySelector('output')?.textContent === '1 / 1');
+    await wait(
+      () =>
+        document.querySelector('.document-search output')?.textContent ===
+        '1 / 1',
+    );
     signal('reload-ready');
     await wait(
       () =>
@@ -161,7 +180,8 @@ export const runV5Recipe = async (): Promise<void> => {
     await wait(
       () =>
         reloadQuery.value === '' &&
-        document.querySelector('output')?.textContent === '0 / 0',
+        document.querySelector('.document-search output')?.textContent ===
+          '0 / 0',
     );
     checks.reloadsearch = !currentMatch();
     await wait(

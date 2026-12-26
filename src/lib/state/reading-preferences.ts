@@ -1,4 +1,5 @@
 export type ThemeMode = 'system' | 'light' | 'dark';
+export type DocumentLayout = 'windows' | 'tabs';
 export const isDarkTheme = (mode: ThemeMode, systemDark: boolean): boolean =>
   mode === 'dark' || (mode === 'system' && systemDark);
 
