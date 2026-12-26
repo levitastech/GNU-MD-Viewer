@@ -14,7 +14,7 @@ indépendant du projet GNU.
   Le lecteur réagit aux sauvegardes externes et conserve la dernière lecture
   valide en cas d’erreur.
 
-Consulter les instructions du [README](../README.md) pour installer le DEB
+Consulter les instructions du [README technique](../README_FR.md) pour installer le DEB
 sur Ubuntu 24.04 ou lancer l’AppImage avec FUSE. Le mode extraction prend un
 chemin de document absolu. Les images distantes sont remplacées par leur
 libellé et les liens externes demandent une action explicite.

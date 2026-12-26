@@ -1,25 +1,62 @@
-# Contribuer à GNU-MD Viewer
+# Contributing to GNU-MD Viewer
 
-Merci de contribuer à un lecteur Markdown simple, hors ligne et sûr. Une contribution doit améliorer la lecture, la navigation, la fiabilité ou l'accessibilité sans alourdir inutilement le lancement et la mémoire.
+Bug reports, accessibility feedback, documentation fixes, and code
+contributions are welcome. Check the existing issues before starting
+work so related reports and fixes stay together.
 
-## Avant de coder
+[French technical guidelines](CONTRIBUTING_FR.md)
 
-1. Lire `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md` et les règles `.rules/` applicables.
-2. Vérifier les tickets et discussions existants. Pour un changement d'architecture ou de dépendance majeur, ouvrir d'abord une issue avec coût, alternatives, sécurité, licence et impact Linux/Windows/macOS.
-3. Partir de `main` à jour sur une branche `feat/*`, `fix/*`, `docs/*` ou `refactor/*`. Ne pas modifier directement `main` pour un changement important.
+## Report a bug
 
-## Implémentation et validation
+Use the [issue tracker](https://github.com/levitastech/GNU-MD-Viewer/issues/new/choose)
+and include the application version, package format, Linux distribution,
+and desktop session if relevant. Describe what happened, what you expected,
+and the shortest steps to reproduce it. For rendering issues, include a
+small Markdown example you can share publicly.
 
-Suivre les frontières du moteur, de l'UI et du système. Pour un bug, fournir une reproduction ou fixture ; pour un changement de rendu, ajouter les cas Markdown concernés ; pour une entrée hostile, couvrir la régression de sécurité. Exécuter les vérifications réellement disponibles décrites dans `docs/DEVELOPMENT.md` et `.rules/TESTING_RULES.md`. Signaler ce qui manque dans la PR. Ne jamais déposer de documents privés dans un ticket ou des fixtures.
+Report vulnerabilities privately using the instructions in the
+[security policy](SECURITY.md). Remove private documents, personal data,
+and credentials from reports and test fixtures.
 
-Vérifier les droits sur les contributions : pas de copie de code, d'images ou de textes tiers sans licence et attribution compatibles. Tout apport proposé est destiné à être distribué sous la licence du projet, sauf identification claire des fichiers tiers.
+## Propose a change
 
-## Pull request
+Open an issue for changes that affect architecture, dependencies, or
+user-facing behavior across platforms. Describe the problem, the expected
+behavior, and any implications for accessibility, security, or Linux
+compatibility. Small fixes can go directly to a pull request.
 
-Limiter la PR à une unité cohérente, utiliser les commits conventionnels, remplir le modèle de PR, expliquer les impacts de sécurité, performance et portabilité. Lier l'issue si applicable. Mettre à jour le changelog pour toute évolution visible. La revue, les tests et la documentation font partie du changement.
+Base feature and fix branches on `dev`, where development takes place.
+Stable releases are prepared on `main`.
 
-Les vulnérabilités se signalent selon `SECURITY.md`, sans issue publique exploitante. Le comportement attendu figure dans `CODE_OF_CONDUCT.md`.
+## Develop and verify
 
-Les [recettes portables](docs/QUALIFICATION_PORTABLE.md) fournissent les
-documents, paquets et formulaires nécessaires aux essais sur Ubuntu et au
-relevé de performance Linux. Joindre le ZIP du pilote au retour de recette.
+Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+and use the versions in [package.json](package.json) and
+[rust-toolchain.toml](rust-toolchain.toml).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm desktop:dev
+```
+
+Run the checks relevant to your changes. The [development guide](docs/DEVELOPMENT.md)
+covers formatting, linting, frontend and Rust tests, and desktop verification.
+Use focused fixtures for rendering regressions and an actual desktop run
+when a change affects file opening, window behavior, or accessibility.
+
+Keep parsing independent of the UI and system integrations. Treat Markdown
+and file references as untrusted input. See the
+[architecture guide](docs/ARCHITECTURE.md) and
+[repository instructions](AGENTS.md) for the code boundaries and review criteria.
+
+## Submit a pull request
+
+- Keep the change focused and use Conventional Commits.
+- Explain what changes for users and link the related issue when available.
+- List the checks you ran, their results, and any environments you could not test.
+- Update the English and French changelogs for user-visible changes.
+- Include third-party material only when its license and attribution permit
+  redistribution. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+For help testing Linux packages, see the
+[portable qualification guide](docs/QUALIFICATION_PORTABLE.md).

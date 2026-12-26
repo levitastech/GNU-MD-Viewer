@@ -73,6 +73,10 @@ pnpm tauri bundle --bundles appimage \
 L’inventaire et l’inspection des références sont consignés dans
 [L26_REPORT](L26_REPORT.md).
 
+La [recette de préversion Linux](BUILD_LINUX_PREVIEW.md) décrit la
+reconstruction de l’AppImage, du DEB, du RPM et du paquet Arch pour
+le tag GitHub `v0.5.1+alpha`.
+
 La configuration Tauri active le bundling. La CSP release restreint les
 origines à celles de l’application, de l’IPC et des ressources locales. La
 capacité `main-reader` liste les commandes document, lien, ressource, réglages
