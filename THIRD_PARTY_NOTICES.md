@@ -69,6 +69,9 @@ licences ci-dessus. L'inventaire de distribution reste à régénérer en P4.
 
 ## Entrées natives ajoutées en P3/V5
 
+Note historique pour les anciens prépaquets V5. Le lecteur multiprocessus
+actuel a retiré cette dépendance directe.
+
 `tauri-plugin-single-instance` 2.5.3 (MIT ou Apache-2.0, Tauri Programme
 within The Commons Conservancy) est figé pour le transfert vers l’instance
 active. Sa source publiée et son manifeste ont été inspectés le 11 octobre

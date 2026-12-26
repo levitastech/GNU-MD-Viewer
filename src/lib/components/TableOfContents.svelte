@@ -14,7 +14,6 @@
     onselect: (heading: HeadingEntry) => void;
     active: string | null;
     visible?: boolean;
-    onvisible?: (visible: boolean) => void;
   }
 
   let {
@@ -25,7 +24,6 @@
     onselect,
     active,
     visible = true,
-    onvisible = () => {},
   }: Props = $props();
   let pane = $state<HTMLElement>();
   let actualWidth = $state(DEFAULT_TOC_WIDTH);
@@ -89,34 +87,31 @@
 </script>
 
 {#if headings.length > 0}
-  <div class="toc-pane" class:resizing={drag !== null} bind:this={pane}>
+  <div
+    class="toc-pane"
+    class:resizing={drag !== null}
+    bind:this={pane}
+    inert={!visible}
+  >
     <nav
       id="table-of-contents"
       class="table-of-contents"
       aria-label="Table des matières"
     >
-      <button
-        type="button"
-        aria-expanded={visible}
-        onclick={() => {
-          onvisible(!visible);
-        }}>Sommaire {visible ? '−' : '+'}</button
-      >
-      {#if visible}
-        <ol>
-          {#each headings as heading (heading.id)}
-            <li style:--heading-level={heading.level}>
-              <button
-                type="button"
-                aria-current={heading.id === active ? 'location' : undefined}
-                onclick={() => onselect(heading)}
-              >
-                {heading.text || 'Section sans titre'}
-              </button>
-            </li>
-          {/each}
-        </ol>
-      {/if}
+      <p>Table des matières</p>
+      <ol>
+        {#each headings as heading (heading.id)}
+          <li style:--heading-level={heading.level}>
+            <button
+              type="button"
+              aria-current={heading.id === active ? 'location' : undefined}
+              onclick={() => onselect(heading)}
+            >
+              {heading.text || 'Section sans titre'}
+            </button>
+          </li>
+        {/each}
+      </ol>
     </nav>
     <!-- WAI-ARIA window splitter: focusable separator with arrow-key resizing. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->

@@ -8,6 +8,7 @@ use std::{
     collections::VecDeque,
     ffi::OsString,
     path::{Path, PathBuf},
+    process::{Command, Stdio},
     sync::Mutex,
 };
 
@@ -107,7 +108,7 @@ pub fn appimage_cwd(appimage: bool, original: Option<OsString>) -> Option<PathBu
     path.is_absolute().then_some(path)
 }
 
-pub fn preflight() -> bool {
+pub fn preflight() -> Option<Vec<PathBuf>> {
     let process_cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     #[cfg(target_os = "linux")]
     let cwd = appimage_cwd(
@@ -120,37 +121,19 @@ pub fn preflight() -> bool {
     match parse(std::env::args_os().skip(1), &cwd) {
         Ok(Invocation::Help) => {
             println!(
-                "GNU-MD Viewer — lecteur Markdown hors ligne\nUsage: gnu-mdv [--help | --version] [--] [FICHIER…]\nPremier fichier traité ; les autres sont signalés. Une fenêtre, un document."
+                "GNU-MD Viewer — lecteur Markdown hors ligne\nUsage: gnu-mdv [--help | --version] [--] [FICHIER…]\nChaque lancement ouvre une fenêtre indépendante. Premier fichier traité ; les autres sont signalés."
             );
-            false
+            None
         }
         Ok(Invocation::Version) => {
             println!("gnu-mdv {}", env!("CARGO_PKG_VERSION"));
-            false
+            None
         }
         Err(error) => {
             eprintln!("{error}");
             std::process::exit(2);
         }
         Ok(Invocation::Open(paths)) => {
-            // Single-instance reads argv/current_dir itself. Re-exec with absolute
-            // paths so cold and forwarded invocations share the caller's basis,
-            // while WebKit retains AppRun's working directory. Absolute argv makes
-            // this branch a no-op on the second pass.
-            #[cfg(target_os = "linux")]
-            if cwd != process_cwd
-                && parse(std::env::args_os().skip(1), &process_cwd)
-                    .is_ok_and(|invocation| invocation != Invocation::Open(paths.clone()))
-            {
-                use std::os::unix::process::CommandExt;
-                let executable = std::env::current_exe().expect("exécutable courant");
-                let error = std::process::Command::new(executable)
-                    .arg("--")
-                    .args(&paths)
-                    .exec();
-                eprintln!("Relancement AppImage impossible : {error}");
-                std::process::exit(1);
-            }
             if let Some(first) = paths.first() {
                 // Failure is synchronous for shell callers; success still opens
                 // and validates independently through the document registry.
@@ -159,9 +142,28 @@ pub fn preflight() -> bool {
                     std::process::exit(1);
                 }
             }
-            true
+            Some(paths)
         }
     }
+}
+
+pub(crate) fn spawn_reader(path: &Path) -> std::io::Result<std::process::Child> {
+    let executable = std::env::current_exe()?;
+    // A FUSE AppImage must get its own mount so the new reader survives the
+    // closing of the window that launched it.
+    #[cfg(target_os = "linux")]
+    let executable = std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .filter(|image| image.is_absolute() && image.is_file())
+        .unwrap_or(executable);
+
+    Command::new(executable)
+        .arg("--")
+        .arg(path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
 }
 
 #[cfg(test)]

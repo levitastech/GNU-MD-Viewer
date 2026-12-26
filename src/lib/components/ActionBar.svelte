@@ -4,6 +4,11 @@
     title: string | null;
     busy: boolean;
     onopen: () => void;
+    onopennew: () => void;
+    openingNewWindow: boolean;
+    showToc: boolean;
+    tocVisible: boolean;
+    ontoc: () => void;
     onextend: () => void;
     onclose: () => void;
     onreload: () => void;
@@ -20,6 +25,11 @@
     title,
     busy,
     onopen,
+    onopennew,
+    openingNewWindow,
+    showToc,
+    tocVisible,
+    ontoc,
     onextend,
     onclose,
     onreload,
@@ -42,6 +52,16 @@
     {title ?? 'Aucun document ouvert'}
   </p>
   <div class="actions">
+    {#if showToc}
+      <button
+        id="toggle-toc"
+        type="button"
+        aria-controls="table-of-contents"
+        aria-expanded={tocVisible}
+        title={tocVisible ? 'Masquer le sommaire' : 'Afficher le sommaire'}
+        onclick={ontoc}>Sommaire {tocVisible ? '−' : '+'}</button
+      >
+    {/if}
     <select
       aria-label="Thème de lecture"
       value={theme}
@@ -69,8 +89,20 @@
       disabled={zoom >= 200}
       aria-label="Augmenter le zoom">A+</button
     >
-    <button type="button" class="primary" onclick={onopen} disabled={busy}>
+    <button
+      type="button"
+      class="primary"
+      onclick={onopen}
+      disabled={busy || openingNewWindow}
+    >
       {busy ? 'Ouverture…' : 'Ouvrir'}
+    </button>
+    <button
+      type="button"
+      onclick={onopennew}
+      disabled={busy || openingNewWindow}
+    >
+      Nouvelle fenêtre…
     </button>
     <button type="button" onclick={onhelp}>Aide</button>
     {#if title}

@@ -5,7 +5,9 @@ pub mod documents;
 pub mod entries;
 mod local_target;
 pub mod resources;
+mod window;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::Manager;
 
@@ -81,8 +83,7 @@ fn protocol_response(
         .expect("réponse de ressource valide")
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
+pub fn run(paths: Vec<PathBuf>) {
     let documents = Arc::new(DocumentRegistry::default());
     let registry = Arc::new(ResourceRegistry::default());
 
@@ -98,28 +99,11 @@ pub fn run() {
     }
 
     let entries = entries::EntryQueue::default();
-    if let Ok(entries::Invocation::Open(paths)) = entries::parse(
-        std::env::args_os().skip(1),
-        &std::env::current_dir().unwrap_or_default(),
-    ) {
-        entries.push(paths);
-    }
+    entries.push(paths);
     let protocol_registry = Arc::clone(&registry);
 
     tauri::Builder::default()
         .manage(entries)
-        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
-            if let Ok(entries::Invocation::Open(paths)) = entries::parse(
-                args.into_iter().skip(1).map(Into::into),
-                std::path::Path::new(&cwd),
-            ) {
-                app.state::<entries::EntryQueue>().push(paths);
-            }
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
-        }))
         .on_window_event(|window, event| {
             if window.label() == "main"
                 && let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) =
@@ -133,7 +117,9 @@ pub fn run() {
                 Ok(directory) => config::PreferenceStore::load(directory.join("preferences.json")),
                 Err(_) => config::PreferenceStore::unavailable(),
             };
+            let saved_size = preferences.window_size();
             app.manage(preferences);
+            window::create_main(app, saved_size)?;
             Ok(())
         })
         .plugin(tauri_plugin_dialog::init())
@@ -151,6 +137,7 @@ pub fn run() {
             commands::forget_recent_document,
             commands::select_recent_document,
             commands::select_document,
+            commands::open_in_new_window,
             commands::select_root_extension,
             commands::open_document,
             commands::select_relative_document,

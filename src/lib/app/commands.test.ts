@@ -11,6 +11,12 @@ describe('commandes clavier L20', () => {
     ).toBe('open');
     expect(
       keyboardCommand(
+        new KeyboardEvent('keydown', { key: 'n', ctrlKey: true }),
+        false,
+      ),
+    ).toBe('open-new-window');
+    expect(
+      keyboardCommand(
         new KeyboardEvent('keydown', { key: 'o', metaKey: true }),
         true,
       ),

@@ -20,7 +20,7 @@ export class TauriPreferenceService {
   load(): Promise<PreferenceView> {
     return invoke('load_preferences');
   }
-  save(reading: ReadingPreferences): Promise<void> {
+  save(reading: Partial<ReadingPreferences>): Promise<void> {
     return invoke('save_preferences', { reading });
   }
   clear(): Promise<void> {

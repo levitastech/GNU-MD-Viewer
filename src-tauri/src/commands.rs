@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{path::PathBuf, sync::Arc};
 
 use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
@@ -6,7 +6,7 @@ use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
 use crate::{
-    config::{PreferenceStore, PreferenceView, ReadingPreferences},
+    config::{PreferenceStore, PreferenceView, ReadingUpdate},
     contracts::{AppError, AppErrorCode, ResolvedResource, ResourceRequest},
     documents::{DocumentRegistry, DocumentSelection, DocumentSnapshot},
     resources::ResourceRegistry,
@@ -38,9 +38,22 @@ pub async fn select_document(
             .map(Some);
     }
 
+    match pick_document(app, webview, "Ouvrir un document Markdown").await? {
+        Some(path) => documents.authorize_path(&path).map(Some),
+        None => Ok(None),
+    }
+}
+
+async fn pick_document(
+    app: AppHandle,
+    webview: WebviewWindow,
+    title: &'static str,
+) -> Result<Option<PathBuf>, AppError> {
     let selected = tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
+            .set_parent(&webview)
+            .set_title(title)
             .add_filter("Markdown", &["md", "markdown", "mdown", "mkd"])
             .blocking_pick_file()
     })
@@ -61,7 +74,27 @@ pub async fn select_document(
             "La sélection ne correspond pas à un chemin local pris en charge.",
         )
     })?;
-    documents.authorize_path(&path).map(Some)
+    Ok(Some(path))
+}
+
+#[tauri::command]
+pub async fn open_in_new_window(app: AppHandle, webview: WebviewWindow) -> Result<(), AppError> {
+    require_main_webview(&webview)?;
+    let Some(path) = pick_document(app, webview, "Ouvrir dans une nouvelle fenêtre").await? else {
+        return Ok(());
+    };
+    DocumentRegistry::default().authorize_path(&path)?;
+    let mut child = crate::entries::spawn_reader(&path).map_err(|_| {
+        AppError::new(
+            AppErrorCode::AccessDenied,
+            "Impossible de lancer une nouvelle fenêtre.",
+        )
+    })?;
+    // Reap the process when it exits without coupling the reader lifetimes.
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
 }
 
 #[tauri::command]
@@ -274,7 +307,7 @@ pub fn load_preferences(
 pub fn save_preferences(
     webview: WebviewWindow,
     preferences: State<'_, PreferenceStore>,
-    reading: ReadingPreferences,
+    reading: ReadingUpdate,
 ) -> Result<(), AppError> {
     require_main_webview(&webview)?;
     preferences.save_reading(reading)

@@ -2,6 +2,26 @@
 
 Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les changements visibles sont consignés à la main, sans déduire mécaniquement les versions des commits.
 
+## [0.5.0-unreleased]
+
+### Added
+
+- **Nouvelle fenêtre…** (Ctrl/Cmd+N) ouvre un document dans un processus
+  indépendant, avec sa propre session de lecture.
+- Taille initiale de 1350 × 950 pixels logiques, adaptée à l’écran. Les
+  ouvertures suivantes restaurent les dimensions et l’état maximisé de la
+  dernière fenêtre fermée.
+- Sommaire repliable vers la gauche via le bouton **Sommaire** ou Ctrl/Cmd+T.
+  Le repli libère la colonne de lecture. Son état et sa largeur sont mémorisés.
+
+### Changed
+
+- Un lancement de `gnu-mdv` démarre une fenêtre indépendante. La commande
+  **Ouvrir**, les liens locaux et le dépôt ouvrent le document dans la fenêtre
+  courante.
+- Les fenêtres partagent les réglages et les documents récents. Leurs
+  écritures concurrentes préservent les mises à jour des autres processus.
+
 ## [0.4.0-unreleased]
 
 ### Added

@@ -5,12 +5,15 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{Read, Write},
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 const MAX_BYTES: u64 = 65_536;
 const MAX_RECENTS: usize = 20;
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
     #[default]
@@ -52,12 +55,45 @@ impl ReadingPreferences {
         Ok(())
     }
 }
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReadingUpdate {
+    theme: Option<Theme>,
+    zoom: Option<u16>,
+    toc_visible: Option<bool>,
+    toc_width: Option<u16>,
+}
+impl ReadingUpdate {
+    fn apply(self, current: &mut ReadingPreferences) -> Result<(), AppError> {
+        current.theme = self.theme.unwrap_or(current.theme);
+        current.zoom = self.zoom.unwrap_or(current.zoom);
+        current.toc_visible = self.toc_visible.unwrap_or(current.toc_visible);
+        current.toc_width = self.toc_width.unwrap_or(current.toc_width);
+        current.validate()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+pub struct WindowSize {
+    pub width: u32,
+    pub height: u32,
+    #[serde(default)]
+    pub maximized: bool,
+}
+impl WindowSize {
+    fn valid(self) -> bool {
+        (640..=16_384).contains(&self.width) && (480..=16_384).contains(&self.height)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Envelope {
     version: u32,
     reading: ReadingPreferences,
     recents: Vec<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    window_size: Option<WindowSize>,
 }
 impl Default for Envelope {
     fn default() -> Self {
@@ -65,6 +101,7 @@ impl Default for Envelope {
             version: 1,
             reading: ReadingPreferences::default(),
             recents: vec![],
+            window_size: None,
         }
     }
 }
@@ -82,40 +119,43 @@ pub struct PreferenceView {
     notice: Option<String>,
     writable: bool,
 }
-struct StoreState {
-    ids: HashMap<String, PathBuf>,
+struct Profile {
     envelope: Envelope,
     notice: Option<String>,
     writable: bool,
 }
 pub struct PreferenceStore {
     path: PathBuf,
-    state: Mutex<StoreState>,
+    ids: Mutex<HashMap<String, PathBuf>>,
+    history_write_failed: AtomicBool,
 }
 impl PreferenceStore {
     pub fn unavailable() -> Self {
-        Self {
-            path: PathBuf::new(),
-            state: Mutex::new(StoreState {
-                ids: HashMap::new(),
-                envelope: Envelope::default(),
-                notice: Some(
-                    "Dossier de configuration indisponible ; réglages de session uniquement."
-                        .into(),
-                ),
-                writable: false,
-            }),
-        }
+        Self::load(PathBuf::new())
     }
 
     pub fn load(path: PathBuf) -> Self {
-        let mut state = StoreState {
-            ids: HashMap::new(),
+        Self {
+            path,
+            ids: Mutex::default(),
+            history_write_failed: AtomicBool::new(false),
+        }
+    }
+
+    fn read(&self) -> Profile {
+        let mut state = Profile {
             envelope: Envelope::default(),
             notice: None,
             writable: true,
         };
-        match File::open(&path) {
+        if self.path.as_os_str().is_empty() {
+            state.writable = false;
+            state.notice = Some(
+                "Dossier de configuration indisponible ; réglages de session uniquement.".into(),
+            );
+            return state;
+        }
+        match File::open(&self.path) {
             Ok(file) => {
                 let mut bytes = Vec::new();
                 if file.take(MAX_BYTES + 1).read_to_end(&mut bytes).is_err()
@@ -141,8 +181,8 @@ impl PreferenceStore {
                                     break;
                                 }
                             }
-                            unique.truncate(MAX_RECENTS);
                             envelope.recents = unique;
+                            envelope.window_size = envelope.window_size.filter(|size| size.valid());
                             state.envelope = envelope;
                         } else {
                             state.notice =
@@ -161,19 +201,20 @@ impl PreferenceStore {
                 state.notice = Some("Configuration inaccessible ; valeurs par défaut.".into());
             }
         }
-        Self {
-            path,
-            state: Mutex::new(state),
-        }
+        state
     }
 
     pub fn view(&self) -> PreferenceView {
-        let mut state = self.state.lock().expect("préférences empoisonnées");
-        let paths = state.envelope.recents.clone();
-        state.ids.retain(|_, path| paths.contains(path));
+        let mut ids = self
+            .ids
+            .lock()
+            .expect("identifiants des récents empoisonnés");
+        let profile = self.read();
+        let paths = profile.envelope.recents;
+        ids.retain(|_, path| paths.contains(path));
         let mut recents = Vec::new();
         for path in paths {
-            let id = if let Some((id, _)) = state.ids.iter().find(|(_, known)| **known == path) {
+            let id = if let Some((id, _)) = ids.iter().find(|(_, known)| **known == path) {
                 id.clone()
             } else {
                 let mut bytes = [0u8; 16];
@@ -181,7 +222,7 @@ impl PreferenceStore {
                     continue;
                 }
                 let id = format!("{:032x}", u128::from_ne_bytes(bytes));
-                state.ids.insert(id.clone(), path.clone());
+                ids.insert(id.clone(), path.clone());
                 id
             };
             recents.push(Recent {
@@ -194,86 +235,117 @@ impl PreferenceStore {
             });
         }
         PreferenceView {
-            reading: state.envelope.reading.clone(),
+            reading: profile.envelope.reading,
             recents,
-            notice: state.notice.clone(),
-            writable: state.writable,
-        }
-    }
-    pub fn save_reading(&self, reading: ReadingPreferences) -> Result<(), AppError> {
-        reading.validate()?;
-        let mut state = self.state.lock().expect("préférences empoisonnées");
-        let mut next = state.envelope.clone();
-        next.reading = reading;
-        self.persist(&state, &next)?;
-        state.envelope = next;
-        state.notice = None;
-        Ok(())
-    }
-    pub fn record(&self, path: &Path) {
-        let mut state = self.state.lock().expect("préférences empoisonnées");
-        if !state.writable || path.to_string_lossy().len() > 4096 {
-            return;
-        }
-        let mut next = state.envelope.clone();
-        next.recents.retain(|recent| recent != path);
-        next.recents.insert(0, path.to_path_buf());
-        next.recents.truncate(MAX_RECENTS);
-        while serde_json::to_vec(&next).map_or(true, |bytes| bytes.len() as u64 > MAX_BYTES)
-            && !next.recents.is_empty()
-        {
-            next.recents.pop();
-        }
-        match self.persist(&state, &next) {
-            Ok(()) => {
-                state.envelope = next;
-            }
-            Err(_) => {
-                state.notice =
-                    Some("Historique non enregistré : configuration inaccessible.".into());
-            }
+            notice: profile.notice.or_else(|| {
+                self.history_write_failed
+                    .load(Ordering::Relaxed)
+                    .then(|| "Historique non enregistré : configuration inaccessible.".into())
+            }),
+            writable: profile.writable,
         }
     }
 
+    pub fn save_reading(&self, update: ReadingUpdate) -> Result<(), AppError> {
+        self.update(|next| update.apply(&mut next.reading))
+    }
+
+    pub fn window_size(&self) -> Option<WindowSize> {
+        self.read().envelope.window_size
+    }
+
+    pub fn save_window_size(&self, size: WindowSize) -> Result<(), AppError> {
+        if !size.valid() {
+            return Err(failure("Dimensions de fenêtre invalides."));
+        }
+        self.update(|next| {
+            next.window_size = Some(size);
+            Ok(())
+        })
+    }
+
+    pub fn record(&self, path: &Path) {
+        if path.to_str().is_none_or(|path| path.len() > 4096) {
+            return;
+        }
+        let result = self.update(|next| {
+            next.recents.retain(|recent| recent != path);
+            next.recents.insert(0, path.to_path_buf());
+            next.recents.truncate(MAX_RECENTS);
+            Ok(())
+        });
+        self.history_write_failed
+            .store(result.is_err(), Ordering::Relaxed);
+    }
+
     pub fn recent(&self, id: &str) -> Result<PathBuf, AppError> {
-        let state = self.state.lock().expect("préférences empoisonnées");
-        state
+        let ids = self
             .ids
-            .get(id)
-            .filter(|path| state.envelope.recents.contains(path))
+            .lock()
+            .expect("identifiants des récents empoisonnés");
+        ids.get(id)
+            .filter(|path| self.read().envelope.recents.contains(path))
             .cloned()
             .ok_or_else(|| failure("Entrée récente absente."))
     }
+
     pub fn forget_recent(&self, id: &str) -> Result<(), AppError> {
         let path = self.recent(id)?;
-        let mut state = self.state.lock().expect("préférences empoisonnées");
-        let mut next = state.envelope.clone();
-        next.recents.retain(|recent| recent != &path);
-        self.persist(&state, &next)?;
-        state.envelope = next;
-        state.ids.remove(id);
-        state.notice = None;
+        self.update(|next| {
+            next.recents.retain(|recent| recent != &path);
+            Ok(())
+        })?;
+        self.ids
+            .lock()
+            .expect("identifiants des récents empoisonnés")
+            .remove(id);
         Ok(())
     }
+
     pub fn clear_recents(&self) -> Result<(), AppError> {
-        let mut state = self.state.lock().expect("préférences empoisonnées");
-        let mut next = state.envelope.clone();
-        next.recents.clear();
-        self.persist(&state, &next)?;
-        state.envelope = next;
-        state.notice = None;
+        self.update(|next| {
+            next.recents.clear();
+            Ok(())
+        })?;
+        self.ids
+            .lock()
+            .expect("identifiants des récents empoisonnés")
+            .clear();
+        self.history_write_failed.store(false, Ordering::Relaxed);
         Ok(())
     }
-    fn persist(&self, state: &StoreState, next: &Envelope) -> Result<(), AppError> {
-        if !state.writable {
-            return Err(failure("Configuration conservée en lecture seule."));
-        }
+
+    fn update(
+        &self,
+        change: impl FnOnce(&mut Envelope) -> Result<(), AppError>,
+    ) -> Result<(), AppError> {
         let parent = self
             .path
             .parent()
             .ok_or_else(|| failure("Dossier de configuration absent."))?;
         fs::create_dir_all(parent)
             .map_err(|_| failure("Dossier de configuration inaccessible."))?;
+        // Keep the lock inode stable across atomic replacements of preferences.json.
+        let lock = private_file_options()
+            .create(true)
+            .truncate(false)
+            .open(parent.join("preferences.lock"))
+            .map_err(|_| failure("Verrou de configuration inaccessible."))?;
+        lock.lock()
+            .map_err(|_| failure("Verrou de configuration indisponible."))?;
+
+        let mut profile = self.read();
+        if !profile.writable {
+            return Err(failure("Configuration conservée en lecture seule."));
+        }
+        change(&mut profile.envelope)?;
+        while json_size(&profile.envelope) > MAX_BYTES && !profile.envelope.recents.is_empty() {
+            profile.envelope.recents.pop();
+        }
+        self.persist(parent, &profile.envelope)
+    }
+
+    fn persist(&self, parent: &Path, next: &Envelope) -> Result<(), AppError> {
         let mut random = [0u8; 16];
         getrandom::fill(&mut random)
             .map_err(|_| failure("Écriture de configuration indisponible."))?;
@@ -286,14 +358,8 @@ impl PreferenceStore {
             if bytes.len() as u64 > MAX_BYTES {
                 return Err(failure("Configuration trop volumineuse."));
             }
-            let mut options = OpenOptions::new();
-            options.write(true).create_new(true);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                options.mode(0o600);
-            }
-            let mut file = options
+            let mut file = private_file_options()
+                .create_new(true)
                 .open(&temporary)
                 .map_err(|_| failure("Configuration inaccessible."))?;
             file.write_all(&bytes)
@@ -314,6 +380,21 @@ impl PreferenceStore {
         result
     }
 }
+fn json_size(envelope: &Envelope) -> u64 {
+    serde_json::to_vec(envelope).map_or(u64::MAX, |bytes| bytes.len() as u64)
+}
+
+fn private_file_options() -> OpenOptions {
+    let mut options = OpenOptions::new();
+    options.write(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options
+}
+
 fn failure(message: &str) -> AppError {
     AppError::new(AppErrorCode::AccessDenied, message)
 }
@@ -334,7 +415,7 @@ mod tests {
         let store = PreferenceStore::load(path.clone());
         assert!(!store.view().writable);
         assert!(store.clear_recents().is_err());
-        assert!(store.save_reading(ReadingPreferences::default()).is_err());
+        assert!(store.save_reading(ReadingUpdate::default()).is_err());
         assert_eq!(fs::read(&path).unwrap(), future);
         fs::write(&path, vec![b'x'; MAX_BYTES as usize + 1]).unwrap();
         assert!(!PreferenceStore::load(path).view().writable);
@@ -354,11 +435,11 @@ mod tests {
         assert_eq!(store.view().recents.len(), MAX_RECENTS);
         assert_eq!(store.recent(&store.view().recents[0].id).unwrap(), source);
         store
-            .save_reading(ReadingPreferences {
-                theme: Theme::Dark,
-                zoom: 150,
-                toc_visible: false,
-                toc_width: 420,
+            .save_reading(ReadingUpdate {
+                theme: Some(Theme::Dark),
+                zoom: Some(150),
+                toc_visible: Some(false),
+                toc_width: Some(420),
             })
             .unwrap();
         let restored = PreferenceStore::load(path.clone());
@@ -386,9 +467,9 @@ mod tests {
         for width in [0, 191, 601, u16::MAX] {
             assert!(
                 store
-                    .save_reading(ReadingPreferences {
-                        toc_width: width,
-                        ..reading.clone()
+                    .save_reading(ReadingUpdate {
+                        toc_width: Some(width),
+                        ..ReadingUpdate::default()
                     })
                     .is_err()
             );
@@ -414,6 +495,62 @@ mod tests {
     }
 
     #[test]
+    fn independent_stores_merge_history_reading_and_window_updates() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("preferences.json");
+        let first = PreferenceStore::load(path.clone());
+        let second = PreferenceStore::load(path.clone());
+        assert_eq!(first.window_size(), None);
+        let barrier = std::sync::Barrier::new(2);
+        let size = WindowSize {
+            width: 1200,
+            height: 820,
+            maximized: true,
+        };
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                barrier.wait();
+                first.record(&dir.path().join("one.md"));
+                first
+                    .save_reading(ReadingUpdate {
+                        theme: Some(Theme::Dark),
+                        ..ReadingUpdate::default()
+                    })
+                    .unwrap();
+            });
+            scope.spawn(|| {
+                barrier.wait();
+                second.record(&dir.path().join("two.md"));
+                second
+                    .save_reading(ReadingUpdate {
+                        toc_visible: Some(false),
+                        ..ReadingUpdate::default()
+                    })
+                    .unwrap();
+                second.save_window_size(size).unwrap();
+            });
+        });
+        let view = first.view();
+        assert_eq!(view.recents.len(), 2);
+        assert_eq!(view.reading.theme, Theme::Dark);
+        assert!(!view.reading.toc_visible);
+        assert_eq!(first.window_size(), Some(size));
+
+        let id = &view.recents[0].id;
+        second.clear_recents().unwrap();
+        assert!(first.recent(id).is_err());
+        first
+            .save_window_size(WindowSize {
+                width: 900,
+                height: 700,
+                maximized: false,
+            })
+            .unwrap();
+        assert!(PreferenceStore::load(path).view().recents.is_empty());
+        assert_eq!(second.window_size().unwrap().width, 900);
+    }
+
+    #[test]
     fn failed_atomic_replacement_keeps_last_good_state_and_no_temp_files() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("preferences.json");
@@ -421,13 +558,19 @@ mod tests {
         fs::create_dir(&path).unwrap();
         assert!(
             store
-                .save_reading(ReadingPreferences {
-                    zoom: 120,
-                    ..ReadingPreferences::default()
+                .save_reading(ReadingUpdate {
+                    zoom: Some(120),
+                    ..ReadingUpdate::default()
                 })
                 .is_err()
         );
         assert_eq!(store.view().reading.zoom, 100);
-        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        assert!(fs::read_dir(dir.path()).unwrap().all(|entry| {
+            !entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .ends_with(".tmp")
+        }));
     }
 }

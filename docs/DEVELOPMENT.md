@@ -142,14 +142,40 @@ pnpm tauri build --bundles deb,rpm
 pnpm tauri bundle --bundles appimage
 ```
 
-La recette V5 isole D-Bus et les préférences, ouvre des processus secondaires
-réels depuis un autre CWD, trace les connexions IP et contrôle 50 cycles.
+La recette V5 isole D-Bus et les préférences, utilise des dépôts GTK/X11 pour
+les ouvertures successives dans la même fenêtre, trace les connexions IP et
+contrôle 50 cycles. Le test du lanceur AppImage vérifie l’ouverture de deux
+processus indépendants depuis des répertoires distincts.
 Ne pas compiler un autre frontend pendant un build Tauri : `dist/` est partagé
 et ses assets sont incorporés au binaire. Recompiler normalement sans variable
 `VITE_*_HARNESS` ni feature Rust de harness après la recette. Les paquets sont
 locaux sous `src-tauri/target/release/bundle/`, jamais des publications.
 L’extraction d’un DEB et un smoke local ne remplacent pas une installation sur
 un OS propre. État détaillé et recettes restantes : [V5_REPORT](V5_REPORT.md).
+
+## Recette multiprocessus et taille de fenêtre
+
+Construire le frontend normal et le binaire qui incorpore ses ressources :
+
+```sh
+pnpm build
+cargo build --manifest-path src-tauri/Cargo.toml --locked --features tauri/custom-protocol
+```
+
+Depuis un bureau X11 jetable avec un gestionnaire de fenêtres EWMH, un bus
+AT-SPI fonctionnel et un écran d’au moins 1600 × 1050 à 100 %, installer les
+outils de recette Python/PyGObject, `xdotool`, `xwininfo`, `xprop` et `wmctrl`.
+Vérifier que le profil du bureau est jetable, puis exécuter :
+
+```sh
+GNU_MDV_DISPOSABLE_DESKTOP=1 GSETTINGS_BACKEND=memory \
+  python3 tests/integration/multiprocess_native.py src-tauri/target/debug/gnu-mdv
+```
+
+La recette utilise un profil temporaire, lit les titres affichés par AT-SPI et
+vérifie les dimensions côté X11. Elle ouvre un troisième document par le
+sélecteur natif, ferme le premier processus et vérifie les deux autres
+lectures, les récents communs, la restauration de la taille et le sommaire.
 
 Les scripts `prepare_g3_rootfs.py` et `run_g3_rootfs.py` préparent un profil
 jetable et pilotent le DEB installé par X11/AT-SPI. Ajouter `--corpus` à la

@@ -1,5 +1,6 @@
 export type Command =
   | 'open'
+  | 'open-new-window'
   | 'close'
   | 'search'
   | 'reload'
@@ -36,6 +37,7 @@ export function keyboardCommand(
     (
       {
         o: 'open',
+        n: 'open-new-window',
         w: 'close',
         r: 'reload',
         t: 'toc',

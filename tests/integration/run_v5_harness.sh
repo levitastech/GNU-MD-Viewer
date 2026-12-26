@@ -29,7 +29,7 @@ set +e
  timeout 120s "$binary" -- "$recipe_logs/Unicode espace é.md" "$recipe_logs/à chaud.mkd" > "$recipe_logs/webview.log" 2>&1) &
 recipe_pid=$!
 set -e
-python3 tests/integration/v5_native_entries.py "$recipe_logs" "$binary"
+python3 tests/integration/v5_native_entries.py "$recipe_logs"
 set +e
 wait "$recipe_pid"
 status=$?

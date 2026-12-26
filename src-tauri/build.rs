@@ -8,6 +8,7 @@ fn main() {
             "forget_recent_document",
             "select_recent_document",
             "select_document",
+            "open_in_new_window",
             "select_root_extension",
             "open_document",
             "select_relative_document",

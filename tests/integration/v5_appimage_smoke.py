@@ -1,4 +1,4 @@
-"""Normal AppImage CLI + relative cold/hot opens, observed through AT-SPI.
+"""Normal AppImage CLI + independent relative opens, observed through AT-SPI.
 Run under an isolated D-Bus session, without a frontend/Rust harness.
 Requires FUSE; tracing the mount is deliberately excluded.
 """
@@ -28,10 +28,9 @@ checks = {}
 assert os.environ.get('GSETTINGS_BACKEND') == 'memory', 'Use GSETTINGS_BACKEND=memory with the isolated D-Bus session'
 # Enable AT-SPI on this test bus only; the memory backend prevents host settings
 # changes through the accessibility launcher's GSettings proxy.
-for prop in ['IsEnabled', 'ScreenReaderEnabled']:
-    subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.a11y.Bus',
-        '--object-path', '/org/a11y/bus', '--method', 'org.freedesktop.DBus.Properties.Set',
-        'org.a11y.Status', prop, '<true>'], check=True, capture_output=True, timeout=10)
+subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.a11y.Bus',
+    '--object-path', '/org/a11y/bus', '--method', 'org.freedesktop.DBus.Properties.Set',
+    'org.a11y.Status', 'IsEnabled', '<true>'], check=True, capture_output=True, timeout=10)
 for flag in ['--help', '--version']:
     result = subprocess.run([str(binary), '--appimage-extract-and-run', flag], cwd=first, env=env, capture_output=True, timeout=15)
     checks[flag] = result.returncode == 0
@@ -75,27 +74,34 @@ output = (logs / 'application.log').open('wb')
 process = subprocess.Popen(['timeout', '45s', str(binary), '--', 'espace é.md'],
     cwd=first, env=env, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
 
-def wait_heading(expected):
+def wait_heading(expected, running):
     end = time.monotonic() + 18
     while time.monotonic() < end:
-        assert process.poll() is None, (logs / 'application.log').read_text(errors='replace')
+        assert running.poll() is None, f'AppImage terminée avant le rendu : {logs}'
         if contains_heading(expected):
             return
         time.sleep(.1)
     raise TimeoutError(expected)
 
+second_process = None
 try:
-    wait_heading('AppImage froid é')
+    wait_heading('AppImage froid é', process)
     checks['relative_cold_heading'] = True
-    warm = subprocess.run([str(binary), '--', 'espace é.mkd'], cwd=second, env=env, capture_output=True, timeout=15)
-    (logs / 'warm.log').write_bytes(warm.stdout + warm.stderr)
-    assert warm.returncode == 0, warm.stderr.decode(errors='replace')
-    wait_heading('AppImage chaud é')
-    checks['relative_hot_heading'] = True
-finally:
-    if process.poll() is None:
+    with (logs / 'second.log').open('wb') as second_output:
+        second_process = subprocess.Popen(['timeout', '45s', str(binary), '--', 'espace é.mkd'],
+            cwd=second, env=env, stdout=second_output, stderr=subprocess.STDOUT, start_new_session=True)
+        wait_heading('AppImage chaud é', second_process)
+        assert process.poll() is None and contains_heading('AppImage froid é')
+        checks['both_relative_headings'] = True
         os.killpg(process.pid, signal.SIGTERM)
-    process.wait(timeout=10)
+        process.wait(timeout=10)
+        wait_heading('AppImage chaud é', second_process)
+        checks['remaining_window_after_other_exit'] = True
+finally:
+    for active in (process, second_process):
+        if active is not None and active.poll() is None:
+            os.killpg(active.pid, signal.SIGTERM)
+            active.wait(timeout=10)
     output.close()
 # FUSE mounting under strace is denied on the test VM. Trace extraction with
 # an absolute document path separately; do not infer networking from AT-SPI.

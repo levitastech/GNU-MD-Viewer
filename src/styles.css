@@ -225,11 +225,29 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.reader:has(.toc-pane:not(.resizing)) {
+  transition: grid-template-columns 180ms ease;
+}
+
+.reader.toc-collapsed:has(.toc-pane) {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
 .toc-pane {
   position: sticky;
   top: 0;
   min-width: 0;
-  padding: 1rem;
+  padding-block: 1rem;
+  padding-inline: 1rem;
+  transition:
+    transform 180ms ease,
+    visibility 180ms;
+}
+.toc-collapsed .toc-pane {
+  padding-inline: 0;
+  overflow: clip;
+  transform: translateX(-100%);
+  visibility: hidden;
 }
 .toc-resizer {
   position: absolute;
@@ -291,6 +309,9 @@ button:disabled {
   .toc-pane {
     position: static;
     padding: 0;
+  }
+  .toc-collapsed .toc-pane {
+    display: none;
   }
   .toc-resizer {
     display: none;

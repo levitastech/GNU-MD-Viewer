@@ -1,5 +1,5 @@
 fn main() {
-    if gnu_mdv_lib::entries::preflight() {
-        gnu_mdv_lib::run();
+    if let Some(paths) = gnu_mdv_lib::entries::preflight() {
+        gnu_mdv_lib::run(paths);
     }
 }

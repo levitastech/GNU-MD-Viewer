@@ -2,7 +2,7 @@
 
 **Lecteur Markdown desktop, local et hors ligne.** Ouvrir un fichier et naviguer dans son contenu avec un rendu fidèle, une interface sobre et des limites de sécurité explicites. Linux est la cible initiale ; Windows et macOS restent des cibles de conception.
 
-> État du projet : la version de travail `0.4.0` est en qualification. P1/G1 est clos et
+> La version de travail `0.5.0` est en développement. P1/G1 est clos et
 > P2/G2 (L05–L13) est qualifié sur la matrice Linux active.
 > L'application ouvre par dialogue un
 > document Markdown réel, le lit en UTF-8 borné et lecture seule, le rend puis le
@@ -85,8 +85,22 @@ Maths : `\(…\)` en ligne, `$$` ou `\[…\]` sur des lignes séparées ; dollar
 ## Entrées V5
 
 `gnu-mdv --help`, `gnu-mdv --version`, `gnu-mdv -- "/chemin/Mon document é.md"`.
+Chaque lancement ouvre une fenêtre dans un processus indépendant. Dans le
+lecteur, **Nouvelle fenêtre…** ou Ctrl/Cmd+N ouvre un sélecteur pour lire un autre
+document en parallèle. **Ouvrir**, le dépôt et les liens locaux poursuivent la
+lecture dans la fenêtre courante. Si une commande ou un dépôt fournit plusieurs
+chemins à la fois, le lecteur traite le premier et signale les autres.
+
+La première fenêtre s’ouvre en **1350 × 950 pixels logiques**, dans la limite
+de l’espace disponible. Les lancements suivants reprennent les dimensions
+et l’état maximisé de la dernière fenêtre fermée.
+
 Recherche Ctrl/Cmd+F ; Entrée/Maj+Entrée suivant/précédent ; Échap fermer ; F1 aide.
 [État V5 et limites de qualification](docs/V5_REPORT.md).
+
+Le bouton **Sommaire** ou Ctrl/Cmd+T replie le panneau vers la gauche et libère
+la colonne pour le texte. Le lecteur mémorise son état et rétablit sa largeur
+au dépliage.
 
 Le sommaire latéral se redimensionne par sa bordure droite ; la largeur est
 mémorisée localement. Une fois la bordure sélectionnée au clavier, les flèches

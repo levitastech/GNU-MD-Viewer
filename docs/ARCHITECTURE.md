@@ -164,8 +164,9 @@ une intention toutes les 200 ms ; la commande ne reçoit aucun chemin. Rust
 réautorise ce premier chemin avec `DocumentRegistry` et renvoie une sélection
 opaque à usage unique, consommée par le pipeline d’ouverture commun. Une
 nouvelle intention annule les réponses des précédentes ; l’échec conserve le
-rendu actif. `tauri-plugin-single-instance` 2.5.3 transfère les arguments et le
-CWD à l’instance active ; il n’accorde aucun privilège frontend supplémentaire.
+rendu actif. Le démarrage transmet les chemins absolus calculés par le
+précontrôle CLI à la file du nouveau processus. L’AppImage utilise le
+répertoire d’invocation fourni par AppRun pour résoudre les arguments relatifs.
 
 La recherche utilise les nœuds texte du document sanitisé, groupés par bloc,
 et des `Range` DOM, sans insertion HTML. Les sources internes Mermaid/KaTeX et leurs
@@ -186,24 +187,28 @@ Les sources de fallback et diagnostics d’enrichissement réellement affichés
 restent recherchables ; seules les sources internes et sorties SVG/MathML/KaTeX
 rendues sont exclues.
 
-## Ouverture de plusieurs documents après P4
+## Lecture dans plusieurs processus
 
-Évolution à cadrer après la livraison. Un réglage persistant doit permettre
-de choisir le comportement à l’ouverture d’un nouveau document :
+Chaque invocation du binaire démarre un lecteur indépendant. La commande
+**Nouvelle fenêtre…** ouvre un dialogue natif, puis transmet le chemin choisi au
+binaire courant, ou au lanceur AppImage pour lui laisser gérer son montage.
+La commande ne reçoit aucun chemin de la WebView. Le processus lancé
+réautorise le fichier par le pipeline natif habituel. Deux fenêtres peuvent
+lire le même fichier. Chaque processus possède ses sessions, son rendu, sa
+surveillance et ses ressources. Le dialogue **Ouvrir**, les récents, le dépôt,
+les liens relatifs et les événements d’ouverture macOS reçus par un processus
+utilisent sa fenêtre courante. Le mode onglets reste une évolution distincte.
 
-- **Onglets.** Un processus applicatif et une fenêtre. Chaque document garde
-  son contexte de lecture, sa recherche, sa position, sa génération de rendu
-  et le périmètre de ses ressources. Fermer un onglet libère ses ressources
-  et arrête sa surveillance.
-- **Processus séparés.** Une nouvelle fenêtre et un processus applicatif
-  distinct par nouveau document. L’ouverture doit passer par le même contrôle
-  natif des fichiers. Le routage doit tenir compte du transfert des arguments
-  à l’instance unique actuellement en place. Les écritures concurrentes des
-  réglages et des récents devront conserver les mises à jour des autres
-  processus, y compris après une fermeture ou un échec d’écriture.
+Les préférences, les récents et la taille de fenêtre partagent le JSON v1. Un
+verrou de fichier stable sérialise la relecture, la mise à jour et le
+remplacement atomique du profil. Une commande de préférence modifie uniquement
+le champ concerné. Les récents sont relus à l’ouverture du volet et au retour
+du focus. La géométrie native lit la dernière taille normale et l’état
+maximisé à la création, puis les enregistre à la fermeture. Le premier
+lancement utilise 1350 × 950 pixels
+logiques, bornés par l’espace de travail.
 
-Le cadrage précisera les ouvertures par dialogue, lien local, récents, CLI,
-association et dépôt, la réouverture d’un document déjà affiché et la date
-d’effet d’un changement de réglage. Une ouverture échouée doit préserver les
-documents déjà affichés. Les mesures de mémoire et de démarrage de P4 serviront
-de référence pour comparer les deux modes.
+Les résultats P4 de transfert à chaud correspondent aux artefacts antérieurs
+à cette évolution. Une seconde invocation du binaire courant mesure le
+démarrage d’un processus. Les recettes d’association et de distribution
+restent liées à l’artefact exact.

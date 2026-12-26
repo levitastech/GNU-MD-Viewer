@@ -4,6 +4,7 @@
   import { onDestroy, onMount, tick } from 'svelte';
   import {
     TauriPreferenceService,
+    type ReadingPreferences,
     type Recent,
   } from './lib/platform/tauri-preference-service';
   import { watchDocument } from './lib/state/watch-document';
@@ -73,8 +74,7 @@
       preferenceNotice = 'Préférences locales indisponibles.';
     }
   };
-  const persistReading = (): void => {
-    const reading = { theme, zoom, tocVisible, tocWidth };
+  const persistReading = (reading: Partial<ReadingPreferences>): void => {
     saves = saves
       .then(() => preferences.save(reading))
       .catch(() => {
@@ -92,6 +92,7 @@
     }
   };
   let searchVisible = false;
+  let openingNewWindow = false;
   let helpVisible = false;
   let activeSection: string | null = null;
   const links = new TauriExternalLinkService();
@@ -233,6 +234,9 @@
       case 'open':
         openDocument();
         break;
+      case 'open-new-window':
+        void openInNewWindow();
+        break;
       case 'close':
         closeDocument();
         break;
@@ -250,8 +254,7 @@
         void controller?.reload();
         break;
       case 'toc':
-        tocVisible = !tocVisible;
-        persistReading();
+        toggleToc();
         break;
       case 'theme':
         selectTheme(theme === 'dark' ? 'light' : 'dark');
@@ -264,7 +267,7 @@
         break;
       case 'zoom-reset':
         zoom = 100;
-        persistReading();
+        persistReading({ zoom });
         break;
       case 'help':
         helpVisible = !helpVisible;
@@ -290,6 +293,21 @@
     linkNotice = '';
     void controller?.openFromDialog();
   };
+  const openInNewWindow = async (): Promise<void> => {
+    if (openingNewWindow || state.phase === 'opening') return;
+    openingNewWindow = true;
+    linkNotice = '';
+    try {
+      await invoke('open_in_new_window');
+    } catch (error) {
+      linkNotice =
+        typeof error === 'object' && error && 'message' in error
+          ? String(error.message)
+          : 'Impossible de lancer une nouvelle fenêtre.';
+    } finally {
+      openingNewWindow = false;
+    }
+  };
 
   const closeDocument = (): void => {
     linkNotice = '';
@@ -299,12 +317,20 @@
 
   const changeZoom = (delta: number): void => {
     zoom = changeReadingZoom(zoom, delta);
-    persistReading();
+    persistReading({ zoom });
   };
 
   const selectTheme = (mode: ThemeMode): void => {
     theme = mode;
-    persistReading();
+    persistReading({ theme });
+  };
+
+  const toggleToc = (): void => {
+    if (!state.active?.headings.length) return;
+    if (tocVisible && document.activeElement?.closest('.toc-pane'))
+      document.getElementById('toggle-toc')?.focus();
+    tocVisible = !tocVisible;
+    persistReading({ tocVisible });
   };
 
   const activateLink = (element: HTMLElement): void => {
@@ -355,7 +381,12 @@
   };
 </script>
 
-<svelte:window onkeydown={handleShortcut} />
+<svelte:window
+  onkeydown={handleShortcut}
+  onfocus={() => {
+    if (controller) void refreshRecents();
+  }}
+/>
 
 <svelte:head>
   <title>{APP_NAME}</title>
@@ -374,6 +405,11 @@
       title={state.active?.displayName ?? null}
       busy={state.phase === 'opening'}
       onopen={openDocument}
+      onopennew={openInNewWindow}
+      {openingNewWindow}
+      showToc={!!state.active?.headings.length}
+      {tocVisible}
+      ontoc={toggleToc}
       onextend={() => {
         linkNotice = '';
         void controller?.openFromDialog(true);
@@ -392,10 +428,10 @@
     {#if helpVisible}
       <aside class="notice shortcut-help" aria-label="Raccourcis clavier">
         <p>
-          Ctrl (Cmd sur macOS) : O ouvrir · W fermer · F rechercher · R
-          recharger · T table des matières · Maj+T thème · +/− zoom · 0
-          réinitialiser. Recherche : Entrée suivant, Maj+Entrée précédent, Échap
-          fermer. F1 aide.
+          Ctrl (Cmd sur macOS) : O ouvrir · N nouvelle fenêtre · W fermer · F
+          rechercher · R recharger · T table des matières · Maj+T thème · +/−
+          zoom · 0 réinitialiser. Recherche : Entrée suivant, Maj+Entrée
+          précédent, Échap fermer. F1 aide.
         </p>
         <button
           type="button"
@@ -429,7 +465,12 @@
         {preferenceNotice}
       </aside>{/if}
     {#if recentFiles.length > 0}
-      <details class="recent-documents">
+      <details
+        class="recent-documents"
+        ontoggle={(event) => {
+          if (event.currentTarget.open) void refreshRecents();
+        }}
+      >
         <summary>Documents récents</summary>
         <ul>
           {#each recentFiles as recent (recent.id)}<li>
@@ -456,22 +497,23 @@
         >
       </details>
     {/if}
-    <main class="reader" id="app-title" style:--toc-width={`${tocWidth}px`}>
+    <main
+      class="reader"
+      class:toc-collapsed={!tocVisible}
+      id="app-title"
+      style:--toc-width={`${tocWidth}px`}
+    >
       {#if state.active}
         <TableOfContents
           width={tocWidth}
           onwidth={(width) => {
             tocWidth = width;
           }}
-          onwidthcommit={persistReading}
+          onwidthcommit={() => persistReading({ tocWidth })}
           headings={state.active.headings}
           onselect={navigateToHeading}
           active={activeSection}
           visible={tocVisible}
-          onvisible={(visible) => {
-            tocVisible = visible;
-            persistReading();
-          }}
         />
         {#key state.active.sessionId}
           <DocumentView
