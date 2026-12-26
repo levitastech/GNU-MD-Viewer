@@ -2,7 +2,10 @@
 
 GNU-MD Viewer ouvre des fichiers potentiellement non fiables. Ne publiez pas de détail exploitable ou de document privé dans une issue publique.
 
-Avant publication du dépôt, les mainteneurs doivent activer **Private vulnerability reporting** dans les paramètres GitHub et renseigner ici l'adresse ou le canal privé officiel. Tant que ce canal n'est pas configuré, ce document ne prétend pas fournir un moyen de signalement confidentiel.
+Pour un prépaquet interne, transmettre le signalement au mainteneur qui a remis
+le paquet, par le même canal privé. L’activation de **Private vulnerability
+reporting** et la vérification du canal officiel du dépôt font partie de la
+préparation de la publication.
 
 Une fois le dépôt public et le canal activé, utiliser l'onglet **Security → Report a vulnerability** du dépôt. Inclure les versions, système, reproduction minimale expurgée, impact et proposition éventuelle ; éviter toute donnée personnelle. Les mainteneurs accusent réception et coordonnent une correction et un avis de sécurité avant divulgation, selon les moyens disponibles. Aucune durée de réponse n'est garantie pour l'instant.
 

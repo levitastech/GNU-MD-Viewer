@@ -152,11 +152,12 @@ inconnus ou expirés et borne à 20 000 000 octets la lecture réelle, même si 
 fichier croît après son `stat`. UTF-8 invalide, dossiers, fichiers spéciaux,
 suffixes trompeurs et remplacement entre sélection et ouverture sont refusés.
 
-`freezePrototype` reste `false` : Mermaid 12.1.0 échoue dans WebKitGTK lorsque
-Tauri gèle `Object.prototype`. La version figée corrige les avis de prototype
-pollution antérieurs ; configuration sécurisée, familles explicites,
-sanitisation SVG, CSP et ACL constituent les compensations. Rejouer ce test et
-l'audit à toute mise à jour Mermaid.
+`freezePrototype` reste `false` depuis l’échec observé avec Mermaid 12.1.0
+dans WebKitGTK lorsque Tauri gèle `Object.prototype`. La configuration
+restrictive, les familles explicites, la sanitisation SVG, la CSP et les
+permissions IPC constituent les compensations. Le
+[rapport L23](L23_REPORT.md) consigne la mise à jour à Mermaid 12.4.1 et les
+vérifications du graphe de dépendances.
 
 ## Ressources, préférences et disponibilité
 

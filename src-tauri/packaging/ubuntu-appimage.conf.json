@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/share/common-licenses": "/usr/share/common-licenses"
+        }
+      }
+    }
+  }
+}

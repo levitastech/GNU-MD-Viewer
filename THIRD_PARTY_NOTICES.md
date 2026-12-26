@@ -11,15 +11,15 @@ projet. Aucun fragment ni asset des trois applications amont n'est repris ; voir
 | --- | ---: | --- |
 | Tauri (`tauri`, API JS) | 2.12.1 | MIT ou Apache-2.0, Tauri contributors |
 | Svelte | 5.57.1 | MIT, Svelte contributors |
-| markdown-it | 15.0.2 | MIT, Vitaly Puzrin, Alex Kocharin |
-| DOMPurify | 3.4.16 | Apache-2.0 retenue parmi MPL-2.0 ou Apache-2.0, Cure53 |
+| markdown-it | 15.0.3 | MIT, Vitaly Puzrin, Alex Kocharin |
+| DOMPurify | 3.5.0 | Apache-2.0 retenue parmi MPL-2.0 ou Apache-2.0, Cure53 |
 | highlight.js | 11.12.0 | BSD-3-Clause, Ivan Sagalaev et contributeurs |
-| Mermaid | 12.1.0 | MIT, Knut Sveidqvist et contributeurs |
+| Mermaid | 12.4.1 | MIT, Knut Sveidqvist et contributeurs |
 | KaTeX, polices incluses dans le paquet | 0.19.0 | MIT, Khan Academy et contributeurs |
 
 ## Graphe résolu
 
-`pnpm licenses list --prod --json` inventorie 137 paquets de production. Les
+En L03, `pnpm licenses list --prod --json` inventoriait 137 paquets de production. Les
 licences distinctes sont MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause,
 PSF-2.0, EPL-2.0, Unlicense et les choix compatibles déclarés. `elkjs` 0.9.3
 est EPL-2.0. `khroma` 2.1.0 n'a pas de champ `license` dans `package.json`, mais
@@ -79,3 +79,15 @@ s’ajoute au lockfile. Les caractères de chemins non Unicode sont convertis
 avec remplacement lors du transfert amont : seuls les chemins Unicode sont
 qualifiés dans V5. Les inventaires et textes de distribution restent à figer
 avant toute livraison publique.
+
+## Mise à jour pendant la préparation de P4
+
+Le graphe verrouillé résout aussi KaTeX 0.18.10 (MIT) pour Mermaid. Côté
+Rust, `serde` 1.0.230, `serde_json` 1.0.157 et `url` 2.5.9 conservent leur
+choix MIT ou Apache-2.0. La dépendance transitive `cookie` 0.18.3 est publiée
+sous MIT ou Apache-2.0. L’inventaire de distribution reste à vérifier sur le
+contenu du candidat exact.
+
+Les contrôles des prépaquets Ubuntu, les textes communs présents dans
+l’AppImage et les vérifications restant à faire avant publication sont
+consignés dans le [dossier L26](docs/L26_REPORT.md).

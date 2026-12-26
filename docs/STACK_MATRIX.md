@@ -82,7 +82,7 @@ Les minima Tauri ne suffisent pas à garantir les bibliothèques de rendu.
 
 | Profil | OS / architecture | WebView visée | Moyens et statut |
 | --- | --- | --- | --- |
-| Linux initial | Ubuntu 24.04 LTS / x86_64 ; Mint 22.3 comme machine de travail | WebKitGTK API 4.1, moteur 2.52.6 pour première recette | build/smoke L03 puis harness de risque L04 exécutés ; pas encore de paquet installé |
+| Linux initial | Ubuntu 24.04 LTS / x86_64 ; Mint 22.3 comme machine de travail | WebKitGTK API 4.1, moteur 2.52.6 pour première recette | DEB installé et désinstallé, AppImage démarrée en FUSE et hors ligne sur Ubuntu 24.04.5 VM/X11. Qualification complète ouverte. [Rapport L25](L25_REPORT.md) |
 | Windows | Windows 11 / x86_64 | WebView2 Evergreen à jour ; version exacte relevée à chaque recette | aucune machine/runner vérifié ; qualification différée |
 | macOS | macOS 14 minimum visé / arm64 | WKWebView du système ; build OS exact relevé à chaque recette | aucune machine ou recette vérifiée ; qualification différée |
 

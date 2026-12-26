@@ -117,7 +117,7 @@ logs et essais échoués de cette exécution est dans
 `/tmp/gnu-mdv-g3.eo95nc43/evidence/` ; seuls les résultats synthétiques durables
 sont versionnés.
 
-## Checklist de gate
+## Checklist de la recette d’octobre 2026
 
 | Exigence | État |
 | --- | --- |
@@ -132,7 +132,7 @@ sont versionnés.
 | RPM natif | Non qualifié, cible RPM indisponible |
 | AppImage extraction avec chemins relatifs sans OWD | Limite V5 maintenue |
 
-P4 n’est pas lancé tant que la checklist G3 n’est pas satisfaite. Les preuves
+La qualification de P4 dépend de la clôture de G3. Les preuves
 V4/V5 restent historiques, rattachées à leurs commits/diffs ; leur somme ne
 transforme pas les recettes restantes en réussites.
 
@@ -146,3 +146,71 @@ ensuite sur les tableaux, les styles des diagrammes et la largeur persistante
 du sommaire sont décrites dans [READING_LAYOUT_REPORT](READING_LAYOUT_REPORT.md).
 Les recettes installées et hashes G3 restent des preuves historiques de
 `70cd5dc` ; elles ne qualifient pas ces changements ultérieurs. G3 reste ouverte.
+
+## Retour d’usage sur plusieurs machines Linux
+
+Le 15 décembre 2026, le porteur du projet rapporte des essais sur Linux Mint,
+Ubuntu et Arch Linux avec les formats DEB et AppImage, ainsi qu’un usage
+quotidien sans problème majeur observé. Il confirme avoir essayé les
+associations de fichiers, l’ouverture par double-clic et le glisser-déposer.
+La distribution, le format et la version du paquet utilisés pour chaque essai
+restent à préciser. La désinstallation et le parcours clavier avec Orca restent
+à documenter.
+
+Pour la clôture, rattacher les essais au paquet exact et à la matrice Linux
+active selon SG05. Une machine physique Linux démarrée normalement convient
+pour la recette indépendante si son environnement propre et le paquet installé
+sont documentés. Les résultats déjà consignés peuvent servir pour les scénarios
+dont la preuve reste applicable. Compléter les points suivants :
+
+- Identifier la distribution et sa version, l’architecture, X11 ou Wayland,
+  WebKitGTK et le format du paquet. Noter sa version et son empreinte si le
+  fichier d’installation est encore disponible.
+- Rattacher les contrôles d’ouverture confirmés au paquet utilisé. Consigner
+  la désinstallation ou le retrait selon le format et compléter les contrôles
+  du corpus MVP qui restent sans preuve applicable au paquet retenu.
+- Vérifier le parcours clavier et l’usage humain avec Orca sur ce paquet,
+  notamment les annonces et la navigation par titres et par liens.
+
+G3 reste ouverte pendant cette consolidation. La préparation documentaire
+de P4 peut avancer pendant la collecte des résultats.
+
+Le binaire `0.3.0` présent le 15 décembre dans `/usr/bin/gnu-mdv` sur Garuda
+Linux correspond par SHA-256 au binaire du DEB d’octobre répertorié dans
+[READING_LAYOUT_PACKAGES](READING_LAYOUT_PACKAGES.json). Cette correspondance
+identifie le binaire observé sur cet hôte. Les contrôles de rendu dans deux
+sessions isolées sont décrits dans le [rapport L23](L23_REPORT.md).
+
+## Nouvelle recette sur Ubuntu 24.04.5
+
+Le [rapport L25](L25_REPORT.md) consigne la reconstruction du DEB et de
+l’AppImage sur Ubuntu 24.04.5 et leur recette sur une seconde VM Ubuntu propre.
+Le DEB passe l’installation, 43 contrôles natifs, 50 cycles fonctionnels et
+la désinstallation avec profil préservé. L’AppImage passe les parcours FUSE
+et hors ligne sur cette VM avec son WebKitGTK embarqué. Les deux artefacts
+sont identifiés par leurs empreintes dans le rapport.
+
+Les entrées natives L19 sont qualifiées sur Ubuntu 24.04.5 x86_64/X11.
+G3 reste ouverte. Orca annonce un lien atteint par `Tab` et suit la navigation
+structurale par titres et liens. Les annonces de ces raccourcis restent
+incomplètes. Un témoin WebKitGTK reproduit cette limite pour les liens.
+
+Le harness intégré a révélé deux échecs de surlignage WebKit. Après correction,
+les 22 contrôles du harness et les 50 cycles passent. Le DEB corrigé passe
+45 contrôles natifs, dont deux captures vérifiant l’apparition puis la
+disparition du surlignage, ainsi que la désinstallation. L’AppImage corrigée
+passe de nouveau les parcours FUSE et hors ligne. La recette complémentaire
+du corpus installé ajoute des preuves de copie, de navigation clavier, de
+recherche littérale, de rendu CommonMark/GFM et de gestion des récents.
+
+Sur le DEB corrigé, Orca 46.1 sous Ubuntu n’annonce toujours pas les cibles
+de `h` et `k`, malgré le déplacement de son point de lecture. Sur Garuda,
+Orca 51.2 produit les deux annonces avec l’AppImage corrigée et avec le
+binaire extrait du DEB. Les enregistrements sont disponibles pour écoute.
+G3 reste ouverte pour la validation humaine et l’écart Ubuntu. Les
+configurations et empreintes figurent dans le [rapport L25](L25_REPORT.md).
+
+Le [pack portable Ubuntu](QUALIFICATION_PORTABLE.md) inclut les prépaquets
+identifiés et une recette humaine pour l’installation, les associations, le
+dépôt, le clavier, Orca et l’AppImage. Son rapport distingue les observations
+déclarées des scénarios non effectués. L22 et G3 attendent l’examen de ce retour.

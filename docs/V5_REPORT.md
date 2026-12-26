@@ -268,8 +268,13 @@ seule la répétition finale réussie est utilisée comme preuve du paquet coura
 Les preuves et inventaires V5 ci-dessus sont historiques, rattachés au commit
 `5664b44`. Les chemins d’artefacts locaux peuvent maintenant contenir des
 reconstructions ultérieures. Le [rapport G3](G3_REPORT.md) et son inventaire
-`G3_EVIDENCE.json` identifient le diff et les paquets courants, les défauts
+`G3_EVIDENCE.json` identifient cette recette installée d’octobre, les défauts
 trouvés en recette installée (focus de recherche, valeur accessible du zoom,
 texte SVG Mermaid), leurs corrections et les recettes encore non qualifiées.
 La vérification V4/V5 du nombre de SVG ne prouvait pas la lisibilité de leurs
 libellés ; cette limite est désormais couverte par une régression dédiée.
+
+La [recette Ubuntu du 15 décembre](L25_REPORT.md) identifie les nouveaux
+paquets et la correction du surlignage. Le harness V5 rejoué sous WebKitGTK
+contrôle le maintien du curseur, les résultats dans le texte et dans le code,
+et le retrait du marquage à la fermeture ou au rechargement du document.

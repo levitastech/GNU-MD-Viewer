@@ -714,6 +714,10 @@ h1 + p {
   flex: 1;
   font: inherit;
 }
+::highlight(mdv-search-current) {
+  background-color: #ffcf5c;
+  color: #251900;
+}
 .shortcut-help {
   max-height: 25vh;
   overflow: auto;

@@ -8,6 +8,7 @@ export interface SearchResults {
   readonly total: number;
 }
 export const MAX_SEARCH_RANGES = 5000;
+export const SEARCH_HIGHLIGHT = 'mdv-search-current';
 const excluded = 'script,style,[hidden],[aria-hidden="true"]';
 const boundary = 'p,pre,li,h1,h2,h3,h4,h5,h6,td,th,blockquote';
 // NFD preserves accents and matches canonical Unicode equivalents. Fold both
@@ -83,7 +84,14 @@ export function searchDocument(
   }
   return { matches, total };
 }
-export function revealMatch(match: SearchMatch): void {
+export function revealMatch(match: SearchMatch): (() => void) | undefined {
+  match.target.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+  const highlights = globalThis.CSS?.highlights;
+  if (highlights && typeof Highlight === 'function') {
+    highlights.set(SEARCH_HIGHLIGHT, new Highlight(match.range));
+    return () => highlights.delete(SEARCH_HIGHLIGHT);
+  }
+
   const document = match.range.startContainer.ownerDocument;
   const active = document?.activeElement;
   const input = active instanceof HTMLInputElement ? active : null;
@@ -91,13 +99,18 @@ export function revealMatch(match: SearchMatch): void {
   const end = input?.selectionEnd;
   const direction = input?.selectionDirection;
   const selection = document?.getSelection();
-  selection?.removeAllRanges();
-  selection?.addRange(match.range);
-  match.target.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+  if (!selection) return;
+  selection.removeAllRanges();
+  selection.addRange(match.range);
   // WebKit changes the keyboard selection when a document Range is selected,
   // even while accessibility still reports the search input as focused.
   if (input && caret != null && end != null) {
     input.focus({ preventScroll: true });
     input.setSelectionRange(caret, end, direction ?? undefined);
   }
+  return () => {
+    if (selection.rangeCount && selection.getRangeAt(0) === match.range) {
+      selection.removeRange(match.range);
+    }
+  };
 }

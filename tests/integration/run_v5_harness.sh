@@ -38,7 +38,7 @@ cat "$recipe_logs/webview.log"
 test "$status" -eq 124
 report=$(rg 'L09_WEBVIEW_REPORT:l09-report-v5_' "$recipe_logs/webview.log")
 [[ "$report" != *-fail* ]]
-for check in cold multiple enriched focus search next previous accents code intact closefocus zoom theme warm errorpreserves reopened reloadsearch reloadrich reloadrestored cycles cleanup; do [[ "$report" == *"${check}-ok"* ]]; done
+for check in cold multiple enriched focus search caret next previous accents code intact closefocus zoom theme warm errorpreserves reopened reloadsearch reloadrich reloadrestored cycles cleanup; do [[ "$report" == *"${check}-ok"* ]]; done
 [[ $(rg 'V5_DOCUMENT_COUNTS:' "$recipe_logs/webview.log" | tail -1) == *'(0, 0)' ]]
 [[ $(rg 'V5_RESOURCE_SESSIONS:' "$recipe_logs/webview.log" | tail -1) == *':0' ]]
 ! rg 'sa_family=AF_INET6?' "$recipe_logs/network.log"

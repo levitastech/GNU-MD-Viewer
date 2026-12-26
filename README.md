@@ -2,7 +2,7 @@
 
 **Lecteur Markdown desktop, local et hors ligne.** Ouvrir un fichier et naviguer dans son contenu avec un rendu fidèle, une interface sobre et des limites de sécurité explicites. Linux est la cible initiale ; Windows et macOS restent des cibles de conception.
 
-> État du projet : la release `0.3.0` est en implémentation. P1/G1 est clos et
+> État du projet : la version de travail `0.4.0` est en qualification. P1/G1 est clos et
 > P2/G2 (L05–L13) est qualifié sur la matrice Linux active.
 > L'application ouvre par dialogue un
 > document Markdown réel, le lit en UTF-8 borné et lecture seule, le rend puis le
@@ -10,21 +10,45 @@
 > tâches, notes et alertes sont implémentés. P3/V4 ajoute coloration, maths,
 > diagrammes, rechargement et préférences/récents locaux. V5 implémente les
 > entrées système, la recherche et les commandes ; la recette installée reste ouverte.
-> Windows et macOS ne sont pas qualifiés. Il ne s'agit
-> ni du MVP complet ni d'une version publiée.
+> Windows et macOS restent différés. Les versions restent non publiées.
 
 ## Cible MVP
 
-- Ouvrir `.md`, `.markdown`, `.mdown` et `.mkd` par dialogue, glisser-déposer, argument CLI (`gnu-mdv` à terme) ou association système.
+- Ouvrir `.md`, `.markdown`, `.mdown` et `.mkd` par dialogue, glisser-déposer, argument CLI (`gnu-mdv`) ou association système.
 - Afficher CommonMark et les extensions GFM utiles aux README : tables, tâches, liens, autolinks, code ; plus footnotes, alerts GitHub, Mermaid et KaTeX.
 - Lire les images et documents liés avec résolution relative au document source, sans dépendance réseau ; proposer une table des matières, des ancres, la navigation, la coloration, thèmes, zoom et raccourcis.
 - Recharger après une modification externe et retrouver les fichiers récents.
 
 Le contenu Markdown est considéré non fiable : HTML brut désactivé par défaut, HTML produit sanitisé, permissions Tauri minimales, pas de chargement distant automatique. Détails dans [docs/SECURITY.md](docs/SECURITY.md).
 
+## Essayer les paquets internes Ubuntu
+
+Les paquets d’essai identifiés dans les rapports portent la version `0.3.0`.
+L’installation du DEB résout les dépendances GTK et WebKitGTK via APT. Depuis
+le répertoire qui contient le paquet, sur Ubuntu 24.04 x86_64 :
+
+```sh
+sudo apt install './GNU-MD Viewer_0.3.0_amd64.deb'
+gnu-mdv -- '/chemin/Mon document.md'
+```
+
+`sudo apt purge gnu-md-viewer` retire le paquet. Les préférences et les récents
+restent dans le profil utilisateur.
+
+Pour lancer l’AppImage sur un poste avec FUSE :
+
+```sh
+chmod +x './GNU-MD Viewer_0.3.0_amd64.AppImage'
+'./GNU-MD Viewer_0.3.0_amd64.AppImage' -- '/chemin/Mon document.md'
+```
+
+En l’absence de FUSE, définir `APPIMAGE_EXTRACT_AND_RUN=1` au lancement et
+fournir un chemin absolu. Les empreintes et la configuration d’essai sont
+consignées dans le [rapport de recette Ubuntu](docs/L25_REPORT.md).
+
 ## Développer et contribuer
 
-Lire [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) pour les prérequis et les commandes exécutables du squelette, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les frontières techniques, puis [CONTRIBUTING.md](CONTRIBUTING.md) pour proposer un changement. Les règles de travail se trouvent dans `.rules/`.
+Lire [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) pour les prérequis et les commandes de build, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les frontières techniques, puis [CONTRIBUTING.md](CONTRIBUTING.md) pour proposer un changement. Les règles de travail se trouvent dans `.rules/`.
 
 Le cadrage V0 est engagé : [matrice candidate du stack](docs/STACK_MATRIX.md),
 [registre de provenance](docs/UPSTREAM_REUSE.md),
@@ -44,9 +68,17 @@ Le code du projet est prévu sous [licence MIT](LICENSE). « GNU » dans le nom 
 
 P3/V4 (L14–L18) est clos sur la matrice automatisée Linux pour `0.3.0` non publiée : [rapport V4](docs/V4_REPORT.md). V5/L19–L22 est implémentée et en qualification ; G3 reste ouverte. Voir [rapport V5](docs/V5_REPORT.md).
 
-La [qualification G3 en cours](docs/G3_REPORT.md) ajoute les recettes du DEB
-installé en rootfs isolé et les corrections constatées ; la recette sur OS
-indépendant et la validation complète d’accessibilité restent à réaliser.
+La [qualification G3 en cours](docs/G3_REPORT.md) regroupe les contrôles sur
+le DEB installé en rootfs isolé et les essais utilisateur sur Linux Mint,
+Ubuntu et Arch Linux. Le DEB et l’AppImage ont également été reconstruits et
+testés dans des [VM Ubuntu 24.04.5](docs/L25_REPORT.md). La qualification
+complète reste ouverte, notamment sur les annonces Orca. Les
+[contrôles L23](docs/L23_REPORT.md) décrivent les mises à jour de sécurité.
+
+Les [packs de recette portables](docs/QUALIFICATION_PORTABLE.md) permettent
+d’exécuter le parcours G3 sur Ubuntu et les mesures L24 sur la machine de
+référence, puis de transmettre un ZIP de rapport. Les
+[notes de prépaquet 0.3.0](docs/RELEASE_0.3.0.md) décrivent le contenu et les limites.
 
 Maths : `\(…\)` en ligne, `$$` ou `\[…\]` sur des lignes séparées ; dollars simples conservés. Mermaid : flowcharts et séquences, sans directives ni interactions ; autres familles en source. Voir [critères de lecture](docs/ACCEPTANCE.md).
 

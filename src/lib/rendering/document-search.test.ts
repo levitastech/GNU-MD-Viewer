@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { searchDocument, revealMatch } from './document-search';
+import {
+  SEARCH_HIGHLIGHT,
+  searchDocument,
+  revealMatch,
+} from './document-search';
 import { renderMarkdown } from '../markdown/engine';
 import { sanitizeDocumentHtml } from './sanitize';
 const rootFor = (html: string): HTMLElement => {
@@ -10,6 +14,47 @@ const rootFor = (html: string): HTMLElement => {
   return root;
 };
 describe('recherche littérale rendue L20', () => {
+  it('surligne le résultat sans modifier la sélection du champ', () => {
+    const root = rootFor('<p><span>Bon</span>jour</p><p>Bonjour</p>');
+    const input = document.createElement('input');
+    input.value = 'Bonjour';
+    document.body.prepend(input);
+    input.focus();
+    input.setSelectionRange(2, 5, 'backward');
+    const highlights = new Map<string, Set<Range>>();
+    vi.stubGlobal('CSS', { highlights });
+    vi.stubGlobal(
+      'Highlight',
+      class extends Set<Range> {
+        constructor(range: Range) {
+          super([range]);
+        }
+      },
+    );
+    const selection = vi.spyOn(window.getSelection()!, 'addRange');
+    try {
+      const [first, second] = searchDocument(root, input.value).matches;
+      const clearFirst = revealMatch(first!);
+      expect(highlights.get(SEARCH_HIGHLIGHT)?.has(first!.range)).toBe(true);
+      clearFirst?.();
+      const clearSecond = revealMatch(second!);
+      expect(highlights.get(SEARCH_HIGHLIGHT)?.has(second!.range)).toBe(true);
+      expect(document.activeElement).toBe(input);
+      expect([
+        input.selectionStart,
+        input.selectionEnd,
+        input.selectionDirection,
+      ]).toEqual([2, 5, 'backward']);
+      expect(selection).not.toHaveBeenCalled();
+      clearSecond?.();
+      expect(highlights.has(SEARCH_HIGHLIGHT)).toBe(false);
+      expect(root.innerHTML).toBe('<p><span>Bon</span>jour</p><p>Bonjour</p>');
+    } finally {
+      selection.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('conserve le curseur de recherche lorsque la sélection déplace le focus', () => {
     const root = rootFor('<p>École ECOLE</p>');
     const input = document.createElement('input');
@@ -40,8 +85,10 @@ describe('recherche littérale rendue L20', () => {
     const before = root.innerHTML;
     const found = searchDocument(root, 'const').matches;
     expect(found.map((m) => m.range.toString())).toEqual(['Const', 'CONST']);
-    revealMatch(found[0]!);
+    const clear = revealMatch(found[0]!);
     expect(window.getSelection()?.toString()).toBe('Const');
+    clear?.();
+    expect(window.getSelection()?.toString()).toBe('');
     expect(root.innerHTML).toBe(before);
     expect(searchDocument(root, 'secret').matches).toHaveLength(0);
     expect(searchDocument(root, 'caféCONST').matches).toHaveLength(0);

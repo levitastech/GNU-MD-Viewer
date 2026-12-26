@@ -52,7 +52,7 @@ libres. Le renderer footnote 4.0.0 conserve le parser amont mais adapte ses
 règles de liens au routage local contrôlé ; todo-lists 0.1.8 conserve son
 parser et produit des marqueurs accessibles en lecture seule. Aucun `input`
 ni `href` n'est nécessaire pour ces interactions après sanitisation.
-Ordre figé : markdown-it 15.0.2 (`html: false`, `breaks: false`,
+Ordre figé : markdown-it 15.0.3 (`html: false`, `breaks: false`,
 `linkify: true`, `typographer: false`), puis todo-lists 0.1.8
 (`enabled: false`), footnote 4.0.0 et github-alerts 1.0.1 (cinq marqueurs
 standards), enfin les règles de rendu locales. Les adaptations ne copient pas
@@ -175,10 +175,35 @@ accents conservés ; aucune expression régulière fournie par l’utilisateur.
 Toutes les occurrences non chevauchantes sont comptées ; au plus 5 000 plages
 sont gardées pour la navigation, avec indication visible. Les plages sont
 recalculées après mutation/enrichissement ; un remplacement de document
-réinitialise la requête. La sélection native marque le résultat courant et
-préserve le texte copiable. Les compteurs de cycle de vie sont activés par le
+réinitialise la requête. Le résultat courant est surligné par l’API CSS Custom
+Highlight lorsqu’elle est disponible, avec sélection native en repli. Le
+surlignage est retiré dès que la recherche perd son résultat ou se ferme.
+Le DOM reste copiable et le champ conserve son curseur. Les compteurs de cycle
+de vie sont activés par le
 flag de build du harness V5 uniquement ; aucun endpoint de diagnostic public.
 
 Les sources de fallback et diagnostics d’enrichissement réellement affichés
 restent recherchables ; seules les sources internes et sorties SVG/MathML/KaTeX
 rendues sont exclues.
+
+## Ouverture de plusieurs documents après P4
+
+Évolution à cadrer après la livraison. Un réglage persistant doit permettre
+de choisir le comportement à l’ouverture d’un nouveau document :
+
+- **Onglets.** Un processus applicatif et une fenêtre. Chaque document garde
+  son contexte de lecture, sa recherche, sa position, sa génération de rendu
+  et le périmètre de ses ressources. Fermer un onglet libère ses ressources
+  et arrête sa surveillance.
+- **Processus séparés.** Une nouvelle fenêtre et un processus applicatif
+  distinct par nouveau document. L’ouverture doit passer par le même contrôle
+  natif des fichiers. Le routage doit tenir compte du transfert des arguments
+  à l’instance unique actuellement en place. Les écritures concurrentes des
+  réglages et des récents devront conserver les mises à jour des autres
+  processus, y compris après une fermeture ou un échec d’écriture.
+
+Le cadrage précisera les ouvertures par dialogue, lien local, récents, CLI,
+association et dépôt, la réouverture d’un document déjà affiché et la date
+d’effet d’un changement de réglage. Une ouverture échouée doit préserver les
+documents déjà affichés. Les mesures de mémoire et de démarrage de P4 serviront
+de référence pour comparer les deux modes.

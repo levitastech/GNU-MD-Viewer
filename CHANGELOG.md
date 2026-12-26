@@ -2,7 +2,34 @@
 
 Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les changements visibles sont consignés à la main, sans déduire mécaniquement les versions des commits.
 
-## [Unreleased]
+## [0.4.0-unreleased]
+
+### Added
+
+- Packs de qualification portables pour Ubuntu (G3/L25) et le Ryzen de référence
+  (L24), avec scénarios, empreintes des artefacts et export des rapports en ZIP.
+- Pilote de mesure Linux des temps d’ouverture et de la mémoire, avec une
+  campagne exploratoire sous Xvfb.
+
+### Changed
+
+- Préparation de la qualification des DEB et AppImage sur Ubuntu 24.04.5,
+  avec recettes d’installation, de rendu hors ligne, de retrait et d’accessibilité.
+- Les notices et textes de licence communs sont embarqués dans l’AppImage Ubuntu.
+  Les rapports identifient par empreinte les prépaquets de recette numérotés 0.3.0.
+
+### Fixed
+
+- Le surlignage du résultat courant sous WebKit conserve le focus et le curseur
+  dans le champ de recherche. Les recettes vérifient son retrait à la fermeture
+  de la recherche et au rechargement du document.
+
+### Security
+
+- Mise à jour de markdown-it, DOMPurify, Mermaid et des dépendances Rust de
+  lecture et de validation. Les résultats des audits sont consignés en L23.
+
+## [0.3.0] - 2026-10-07 — en implémentation, non publiée
 
 ### Added
 
@@ -15,6 +42,17 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
   conservés, compteur, suivant/précédent et sélection sans réécriture HTML.
 - Commandes Ctrl/Cmd, aide des raccourcis, focus de recherche et respect de la
   réduction de mouvement ; prépaquets Linux internes DEB/RPM/AppImage configurés.
+
+- Préférences locales persistantes (thème, zoom, sommaire) et vingt documents
+  récents au plus, réouverture contrôlée, retrait individuel et effacement.
+- Rechargement automatique après modification externe ou remplacement atomique,
+  maintien de position et dernier rendu conservé en cas d’erreur ; commande Recharger.
+- Coloration différée pour JavaScript, TypeScript, JSON, HTML/XML, CSS, Bash,
+  Python et Rust ; texte copiable intact, fallback et cache bornés.
+- Formules KaTeX différées avec polices embarquées, erreurs locales et macros
+  isolées ; délimiteurs explicites sans interpréter les montants en dollars.
+- Ouverture P3/V4 : diagrammes Mermaid différés, file bornée, sources et
+  erreurs locales conservées ; flowcharts et séquences, sans interactions.
 
 ### Fixed
 
@@ -34,21 +72,6 @@ Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les ch
 - Une fermeture lente ne remplace plus le document ouvert entre-temps ; les
   lectures annulées sont libérées avant parsing et les travaux Mermaid en file
   reçoivent le signal d’annulation de leur session.
-
-## [0.3.0] - 2026-10-07 — en implémentation, non publiée
-
-### Added
-
-- Préférences locales persistantes (thème, zoom, sommaire) et vingt documents
-  récents au plus, réouverture contrôlée, retrait individuel et effacement.
-- Rechargement automatique après modification externe ou remplacement atomique,
-  maintien de position et dernier rendu conservé en cas d’erreur ; commande Recharger.
-- Coloration différée pour JavaScript, TypeScript, JSON, HTML/XML, CSS, Bash,
-  Python et Rust ; texte copiable intact, fallback et cache bornés.
-- Formules KaTeX différées avec polices embarquées, erreurs locales et macros
-  isolées ; délimiteurs explicites sans interpréter les montants en dollars.
-- Ouverture P3/V4 : diagrammes Mermaid différés, file bornée, sources et
-  erreurs locales conservées ; flowcharts et séquences, sans interactions.
 
 ## [0.2.0] - 2026-10-04 — lecteur P2, non publiée
 

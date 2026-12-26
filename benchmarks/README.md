@@ -1,6 +1,5 @@
 # Corpus et protocole — L01
 
-Ce dossier ne contient pas un benchmark de l'application : application absente.
 Le générateur Python 3.12 utilise seulement la bibliothèque standard. Il produit
 des données originales MIT et un manifeste déterministe, sans horodatage/chemin
 absolu. Il refuse un dossier de sortie existant, y compris un lien symbolique.
@@ -65,8 +64,30 @@ Pour chaque série : commit + diff exact et SHA-256 du générateur/manifeste,
 build release (sans serveur Vite/harness livré), versions OS/WebView, CPU,
 RAM, disque, GPU et accélération, alimentation, charge de fond et réseau.
 Fichiers locaux préexistants, polices/assets embarqués. Archiver toutes les
-valeurs brutes, pas seulement un percentile. Les scripts de chronométrage et
-collecte PSS seront ajoutés quand le processus applicatif existe.
+valeurs brutes, pas seulement un percentile.
+
+## Mesure exploratoire Linux
+
+Le pilote mesure l’ouverture à froid et le transfert à chaud jusqu’au premier
+titre observé via AT-SPI. Il enregistre les valeurs brutes, les erreurs, les
+empreintes, ainsi qu’un relevé PSS de l’arbre de processus après cinq secondes
+de repos. Il utilise Python avec PyGObject/AT-SPI, `gdbus` et un bus D-Bus
+dédié. Exemple sur un bureau virtuel X11 avec un binaire release :
+
+```sh
+GSETTINGS_BACKEND=memory GDK_BACKEND=x11 xvfb-run -a dbus-run-session -- \
+  python3 benchmarks/measure_linux_opening.py \
+  --binary /chemin/gnu-mdv \
+  --document benchmarks/generated/prose-100000.md \
+  --heading 'Lecture locale' --output /chemin/preuves-ouverture
+```
+
+Le cache disque système est laissé dans son état courant. Le premier titre
+accessible sert d’indicateur exploratoire. Les mesures contractuelles
+ci-dessous suivent la fin du rendu utile, le pic de mémoire et les cycles sur
+le matériel de référence.
+[Interface AT-SPI](https://gnome.pages.gitlab.gnome.org/at-spi2-core/libatspi/class.Accessible.html),
+[PSS et smaps_rollup](https://docs.kernel.org/filesystems/proc.html).
 
 ## Chronométrage et statistiques
 

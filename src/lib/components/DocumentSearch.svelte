@@ -22,6 +22,12 @@
   };
   let root: HTMLElement | null = null;
   let previousRoot: HTMLElement | null = null;
+  let clearMatch: (() => void) | undefined;
+  const showMatch = (): void => {
+    clearMatch?.();
+    const match = matches[index];
+    clearMatch = match ? revealMatch(match) : undefined;
+  };
   const calculate = (): void => {
     root = document.querySelector<HTMLElement>('.document');
     if (root !== previousRoot) {
@@ -34,12 +40,12 @@
     matches = result.matches;
     total = result.total;
     index = matches.length ? 0 : -1;
-    if (index >= 0) revealMatch(matches[index]!);
+    showMatch();
   };
   const move = (delta: number): void => {
     if (!matches.length) return;
     index = (index + delta + matches.length) % matches.length;
-    revealMatch(matches[index]!);
+    showMatch();
   };
   onMount(() => {
     const release = trackLifecycle('search');
@@ -54,6 +60,7 @@
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
+      clearMatch?.();
       release();
     };
   });

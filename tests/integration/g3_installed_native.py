@@ -4,6 +4,7 @@ Requires an isolated D-Bus session, GSETTINGS_BACKEND=memory, pcmanfm,
 xdg-utils, AT-SPI, XTest and a window manager. Never run on a user's desktop:
 this recipe changes MIME defaults in its disposable HOME and generates input.
 No Tauri diagnostic command, DOM injection or developer tool is used.
+`--corpus` adds CommonMark, GFM, search and recents checks from /fixtures.
 """
 import ctypes
 import hashlib
@@ -286,6 +287,93 @@ try:
         rendered_text()
         screen = Gdk.get_default_root_window()
         Gdk.pixbuf_get_from_window(screen, 0, 0, screen.get_width(), screen.get_height()).savev(str(logs / 'enriched.png'), 'png', [], [])
+    if '--corpus' in sys.argv:
+        gi.require_version('Gtk', '3.0')
+        from gi.repository import Gtk
+
+        def open_fixture(filename, title):
+            source = Path('/fixtures') / filename
+            path = fixtures / filename
+            shutil.copyfile(source, path)
+            original[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+            run(['/usr/bin/gnu-mdv', '--', str(path)])
+            wait(lambda: heading(title), f'corpus_open_{path.stem}')
+
+        def contains_rendered(*parts):
+            text = rendered_text()
+            return all(part in text for part in parts)
+
+        open_fixture('commonmark.md', 'Lecture simple')
+        wait(lambda: heading('Liste') and ['link', 'ancre'] in names(), 'commonmark_headings_anchor')
+        wait(lambda: any(role == 'list' for role, _ in names()), 'commonmark_lists')
+        wait(lambda: contains_rendered('code <brut>', '<script>jamais exécuté</script>', 'code indenté'), 'commonmark_literal_code')
+        fragment = 'code indenté'
+        for node in tree():
+            interface = node.get_text_iface()
+            if not interface:
+                continue
+            text = Atspi.Text.get_text(interface, 0, -1) or ''
+            if text.strip() == fragment:
+                offset = text.index(fragment)
+                assert Atspi.Text.add_selection(interface, offset, offset + len(fragment))
+                break
+        else:
+            raise AssertionError('The indented code is missing from the accessibility tree')
+        key('c', ['Control_L'])
+        clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+        wait(lambda: clipboard.wait_for_text() == fragment, 'commonmark_native_copy')
+
+        open_fixture('gfm-extensions.md', 'Extensions ciblées')
+        wait(lambda: any(role == 'table' for role, _ in names()), 'gfm_table')
+        wait(lambda: ['link', 'https://example.invalid/document'] in names(), 'gfm_autolink')
+        wait(lambda: 'Une note formatée.' in rendered_text(), 'gfm_footnote')
+        wait(lambda: contains_rendered('Information locale.', 'Conseil.', 'Point important.', 'Attention.', 'Prudence.'), 'gfm_alerts')
+        wait(lambda: named('Tâche non terminée') is not None, 'gfm_unchecked_status')
+        click(named('Tâche non terminée'))
+        wait(lambda: ['image', 'Tâche non terminée'] in names() and
+             ['image', 'Tâche terminée'] in names(), 'gfm_readonly_tasks')
+
+        open_fixture('metadata.md', 'Document UTF-8')
+        wait(lambda: contains_rendered('Frontmatter visible', 'العربية', '日本語', '👋'), 'utf8_visible_frontmatter')
+
+        open_fixture('headings-search.md', 'Été à Alger')
+        wait(lambda: sum(role == 'heading' and title == 'Même titre' for role, title in names()) == 2, 'duplicate_headings')
+        key('t', ['Control_L'])
+        wait(lambda: named('Sommaire +') is not None, 'toc_hide_keyboard')
+        key('t', ['Control_L'])
+        wait(lambda: named('Sommaire −') is not None, 'toc_show_keyboard')
+        target = next(node for node in tree() if node.get_role_name() == 'push button' and node.get_name() == 'Niveau six')
+        assert target.get_component_iface().grab_focus()
+        key('Return')
+        wait(lambda: any(node.get_role_name() == 'heading' and node.get_name() == 'Niveau six' and
+                         node.get_state_set().contains(Atspi.StateType.FOCUSED) for node in tree()), 'toc_keyboard_focus_heading')
+        key('F1')
+        wait(lambda: named('Fermer l’aide') is not None, 'shortcut_help')
+        click(named('Fermer l’aide'))
+
+        def search(keys, count):
+            key('f', ['Control_L'])
+            wait(lambda: named('Recherche dans le document') is not None, 'corpus_search_open')
+            for name, modifiers in keys:
+                key(name, modifiers)
+            wait(lambda: any(count in name for _, name in names()), 'corpus_search_count_' + count.replace(' / ', '_'))
+            key('Escape')
+
+        search([('period', ()), ('8', ['Shift_L'])], '1 / 1')
+        key('w', ['Control_L'])
+        wait(lambda: named('Choisir un document Markdown') is not None, 'corpus_close_document')
+        click(named('Documents récents'))
+        wait(lambda: named('headings-search.md') is not None, 'recent_contains_closed_document')
+        click(named('headings-search.md'))
+        wait(lambda: heading('Été à Alger'), 'recent_reopens_document')
+        wait(lambda: named('Retirer commonmark.md des récents') is not None, 'recent_contains_earlier_document')
+        click(named('Retirer commonmark.md des récents'))
+        wait(lambda: named('Retirer commonmark.md des récents') is None, 'recent_remove_one')
+        clear_history = named('Effacer l’historique')
+        assert clear_history.get_component_iface().grab_focus()
+        wait(lambda: clear_history.get_state_set().contains(Atspi.StateType.FOCUSED), 'recent_clear_button_focus')
+        key('Return')
+        wait(lambda: named('Documents récents') is None, 'recent_clear_all')
     checks['document_hashes_unchanged'] = all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == digest for p, digest in original.items())
     assert checks['document_hashes_unchanged']
 finally:

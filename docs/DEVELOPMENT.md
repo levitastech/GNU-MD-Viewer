@@ -15,9 +15,12 @@ local et les limites CI figurent dans [L03_BOOTSTRAP_REPORT](L03_BOOTSTRAP_REPOR
 Le corpus QA reste générable avec Python, voir
 [benchmarks](../benchmarks/README.md).
 
-- Sur la VM Linux actuelle : Node 24.18.0/npm 11.16.0 sous NVM, pnpm 12.8.1 via Corepack, Rust/Cargo 1.91.1 et rustfmt/Clippy dans `/usr/lib/rust-1.91/bin`. Ajouter ces répertoires au `PATH` de la session ; les commandes génériques Rust 1.75 de la distribution ne conviennent pas.
+- La reconstruction Ubuntu utilise Node 24.18.0, pnpm 12.8.1 et Rust/Cargo
+  1.91.1. Les contraintes de version sont dans `package.json` et
+  `rust-toolchain.toml`. Vérifier les commandes présentes dans le `PATH`
+  avant de compiler.
 - Dépendances natives Tauri 2 de la plateforme : consulter [les prérequis officiels](https://v2.tauri.app/start/prerequisites/) avant installation. Sous Linux, prévoir la pile WebKitGTK et les outils système spécifiés pour la distribution ; sous Windows, WebView2 et la chaîne de compilation ; sous macOS, les outils Xcode requis.
-- Installer les dépendances JS avec le `pnpm-lock.yaml` versionné lorsque le squelette existe. Ne pas figer de numéro de version arbitraire dans ce document.
+- Installer les dépendances JS avec le `pnpm-lock.yaml` versionné.
 
 ## Installation et contrôles
 
@@ -36,8 +39,8 @@ pnpm desktop:compile
 ```
 
 `cargo audit --file src-tauri/Cargo.lock` demande `cargo-audit` 0.22.2, outil
-d'audit local/CI non incorporé à l'application. Les deux avertissements
-RustSec connus sont analysés dans le rapport L03 ; ils ne sont pas masqués.
+d'audit local/CI. Les résultats récents et les avertissements RustSec sont
+consignés dans le [rapport L23](L23_REPORT.md).
 
 ## Développement, compilation et packaging
 
@@ -50,13 +53,30 @@ pnpm desktop:package
 - `desktop:dev` lance Vite sur `127.0.0.1:1420`, compile Rust en profil de
   développement et ouvre la fenêtre. Ce serveur local n'existe pas en release.
 - `desktop:compile` produit le frontend puis le binaire release sans installateur.
-- `desktop:package` est la commande de bundling séparée ; elle n'est pas une
-  preuve de publication et n'a pas été exécutée en L03. Les formats restent P4.
+- `desktop:package` construit les paquets à partir du binaire release déjà
+  compilé. `pnpm tauri build --bundles deb,rpm,appimage -- --locked` reconstruit
+  le frontend et le binaire avant de produire les trois formats Linux.
 
-La configuration release désactive le bundling automatique, refuse les sources
-réseau dans sa CSP et n'accorde à `main` que les commandes document, lien et
-ressource explicitement listées. Rust revalide le label, les jetons, la session
-et les handles ; aucun accès fichier générique n'est exposé.
+Construire le DEB et l’AppImage destinés à Ubuntu 24.04 sur une base de build
+Ubuntu 24.04. La reconstruction et les essais sur deux VM sont détaillés
+dans [L25_REPORT](L25_REPORT.md). L’AppImage construite sur Garuda embarque
+des bibliothèques référençant `GLIBC_2.44`.
+
+Pour assembler l’AppImage Ubuntu avec les textes communs cités par ses notices,
+utiliser le profil Ubuntu après compilation du binaire release :
+
+```sh
+pnpm tauri bundle --bundles appimage \
+  --config "$PWD/src-tauri/packaging/ubuntu-appimage.conf.json"
+```
+
+L’inventaire et l’inspection des références sont consignés dans
+[L26_REPORT](L26_REPORT.md).
+
+La configuration Tauri active le bundling. La CSP release restreint les
+origines à celles de l’application, de l’IPC et des ressources locales. La
+capacité `main-reader` liste les commandes document, lien, ressource, réglages
+et entrées natives. Rust revalide le label, les jetons, la session et les handles.
 
 ## Harness natif L04
 
@@ -132,6 +152,12 @@ L’extraction d’un DEB et un smoke local ne remplacent pas une installation s
 un OS propre. État détaillé et recettes restantes : [V5_REPORT](V5_REPORT.md).
 
 Les scripts `prepare_g3_rootfs.py` et `run_g3_rootfs.py` préparent un profil
-jetable et pilotent le DEB installé par X11/AT-SPI. Commandes, preuves et limites
+jetable et pilotent le DEB installé par X11/AT-SPI. Ajouter `--corpus` à la
+recette native avec `/fixtures` pour vérifier CommonMark/GFM, copie, sommaire
+au clavier et récents. Commandes, preuves et limites
 (noyau partagé, propriétaires simulés à la préparation, recette Orca) :
 [G3_REPORT](G3_REPORT.md). Ils ne qualifient pas une VM indépendante.
+
+Le [guide de qualification portable](QUALIFICATION_PORTABLE.md) décrit les
+recettes utilisateur et la génération des rapports G3 et L24. Le pack G3
+complète les tests automatisés par les observations du bureau et d’Orca.

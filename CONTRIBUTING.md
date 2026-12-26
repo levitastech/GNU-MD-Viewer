@@ -19,3 +19,7 @@ Vérifier les droits sur les contributions : pas de copie de code, d'images ou d
 Limiter la PR à une unité cohérente, utiliser les commits conventionnels, remplir le modèle de PR, expliquer les impacts de sécurité, performance et portabilité. Lier l'issue si applicable. Mettre à jour le changelog pour toute évolution visible. La revue, les tests et la documentation font partie du changement.
 
 Les vulnérabilités se signalent selon `SECURITY.md`, sans issue publique exploitante. Le comportement attendu figure dans `CODE_OF_CONDUCT.md`.
+
+Les [recettes portables](docs/QUALIFICATION_PORTABLE.md) fournissent les
+documents, paquets et formulaires nécessaires aux essais sur Ubuntu et au
+relevé de performance Linux. Joindre le ZIP du pilote au retour de recette.

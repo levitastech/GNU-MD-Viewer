@@ -2,6 +2,7 @@ import { convertFileSrc } from '@tauri-apps/api/core';
 import { tick } from 'svelte';
 import { RESOURCE_PROTOCOL } from './tauri-resource-service';
 import { lifecycleCounts } from './lifecycle-diagnostics';
+import { SEARCH_HIGHLIGHT } from '../rendering/document-search';
 
 export const runV5Recipe = async (): Promise<void> => {
   const checks: Record<string, boolean> = {};
@@ -32,6 +33,10 @@ export const runV5Recipe = async (): Promise<void> => {
       }),
     );
   };
+  const currentMatch = (): AbstractRange | undefined =>
+    globalThis.CSS?.highlights?.get(SEARCH_HIGHLIGHT)?.values().next().value;
+  const currentText = (): string | undefined =>
+    currentMatch()?.toString() ?? window.getSelection()?.toString();
   try {
     await wait(
       () =>
@@ -55,12 +60,18 @@ export const runV5Recipe = async (): Promise<void> => {
     const input = document.querySelector<HTMLInputElement>('#document-query')!;
     checks.focus = document.activeElement === input;
     input.value = 'const';
+    input.setSelectionRange(2, 2);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await wait(
       () =>
         document.querySelector('output')?.textContent?.includes('/ 3') ?? false,
     );
-    checks.search = window.getSelection()?.toString().toLowerCase() === 'const';
+    checks.search = currentText()?.toLowerCase() === 'const';
+    checks.caret =
+      document.activeElement === input &&
+      input.selectionStart === 2 &&
+      input.selectionEnd === 2;
+    const first = currentMatch();
     input.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'Enter',
@@ -69,7 +80,9 @@ export const runV5Recipe = async (): Promise<void> => {
       }),
     );
     await wait(() => document.querySelector('output')?.textContent === '2 / 3');
-    checks.next = true;
+    checks.next =
+      !first ||
+      (currentMatch() !== first && currentText()?.toLowerCase() === 'const');
     input.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'Enter',
@@ -78,17 +91,18 @@ export const runV5Recipe = async (): Promise<void> => {
         cancelable: true,
       }),
     );
-    checks.previous = document.querySelector('output')?.textContent === '2 / 3'; // Svelte updates on the next tick.
     await tick();
-    checks.previous = document.querySelector('output')?.textContent === '1 / 3';
+    checks.previous =
+      document.querySelector('output')?.textContent === '1 / 3' &&
+      (!first || currentMatch() === first);
     input.value = 'ecole';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await wait(() => document.querySelector('output')?.textContent === '0 / 0');
-    checks.accents = true;
+    checks.accents = !currentMatch();
     input.value = 'greeting';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await wait(() => document.querySelector('output')?.textContent === '1 / 1');
-    checks.code = window.getSelection()?.toString() === 'greeting';
+    checks.code = currentText() === 'greeting';
     checks.intact =
       root.querySelector('svg') !== null &&
       root.querySelector('math') !== null &&
@@ -101,7 +115,7 @@ export const runV5Recipe = async (): Promise<void> => {
       }),
     );
     await wait(() => document.querySelector('#document-query') === null);
-    checks.closefocus = document.activeElement === root;
+    checks.closefocus = document.activeElement === root && !currentMatch();
     shortcut('+');
     await tick();
     checks.zoom =
@@ -149,7 +163,7 @@ export const runV5Recipe = async (): Promise<void> => {
         reloadQuery.value === '' &&
         document.querySelector('output')?.textContent === '0 / 0',
     );
-    checks.reloadsearch = true;
+    checks.reloadsearch = !currentMatch();
     await wait(
       () =>
         document.querySelector('.mdv-mermaid svg') !== null &&
