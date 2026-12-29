@@ -1,7 +1,7 @@
 # Build the Linux preview
 
 The GitHub tag for this preview is `v0.5.1+alpha`. The application reports
-`0.5.1`, and GitHub displays the build as a pre-release when you select
+`0.5.1+alpha`, and GitHub displays the build as a pre-release when you select
 **This is a pre-release**. The `+alpha` suffix is build metadata under
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The package
 revisions below let the stable packages supersede the preview.
@@ -27,7 +27,7 @@ with Bash. The build may download locked dependencies and AppImage tooling.
 ```bash
 set -euo pipefail
 test -z "$(git status --porcelain)"
-test "$(node -p "require('./package.json').version")" = 0.5.1
+test "$(node -p "require('./package.json').version")" = 0.5.1+alpha
 
 out="$PWD/target/deploiement-0.5.1-alpha"
 work=$(mktemp -d)
@@ -36,8 +36,9 @@ bundle="$CARGO_TARGET_DIR/release/bundle"
 mkdir -p "$out"
 
 pnpm install --frozen-lockfile
-pnpm tauri build --bundles deb,rpm \
-  --config '{"bundle":{"linux":{"rpm":{"release":"0.alpha.1"}}}}' -- --locked
+pnpm tauri build --no-bundle -- --locked
+pnpm tauri bundle --bundles deb,rpm \
+  --config '{"version":"0.5.1","bundle":{"linux":{"rpm":{"release":"0.alpha.1"}}}}'
 APPIMAGE_EXTRACT_AND_RUN=1 pnpm tauri bundle --bundles appimage \
   --config "$PWD/src-tauri/packaging/ubuntu-appimage.conf.json"
 
@@ -50,7 +51,7 @@ dpkg --compare-versions "$(dpkg-deb -f "$deb" Version)" lt 0.5.1
 
 install -m 644 "$bundle/rpm/GNU-MD Viewer-0.5.1-0.alpha.1.x86_64.rpm" \
   "$out/gnu-md-viewer-0.5.1-0.alpha.1.x86_64.rpm"
-install -m 755 "$bundle/appimage/GNU-MD Viewer_0.5.1_amd64.AppImage" \
+install -m 755 "$bundle/appimage/GNU-MD Viewer_0.5.1+alpha_amd64.AppImage" \
   "$out/GNU-MD-Viewer_0.5.1-alpha_amd64.AppImage"
 
 cargo rustc --manifest-path src-tauri/Cargo.toml --release --locked \
@@ -61,10 +62,11 @@ git rev-parse HEAD > "$out/SOURCE_COMMIT"
 printf 'Release assets: %s\nArch build input: %s\n' "$out" "$work/arch-payload.tar.gz"
 ```
 
-The Arch input combines the desktop integration files from the DEB with
-a dedicated release binary. The tarball is an intermediate build input.
-The AppImage includes the common license texts referenced by its bundled
-notices.
+The DEB and RPM bundler override only affects package metadata. The compiled
+application retains its preview version. The Arch input combines the desktop
+integration files from the DEB with a dedicated release binary. The tarball
+is an intermediate build input. The AppImage includes the common license
+texts referenced by its bundled notices.
 
 ## Arch Linux or a derivative, x86_64
 
@@ -140,7 +142,7 @@ sha256sum -c SHA256SUMS
 
 Test installation and removal with the distribution package managers on
 separate test systems. Launch the AppImage with FUSE and in extraction mode.
-Check that each build opens a Markdown file and reports `gnu-mdv 0.5.1`.
+Check that each build opens a Markdown file and reports `gnu-mdv 0.5.1+alpha`.
 The [portable qualification guide](QUALIFICATION_PORTABLE.md) covers the
 broader Ubuntu test scenarios.
 

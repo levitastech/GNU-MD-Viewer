@@ -5,7 +5,13 @@ user-visible changes by version and are maintained by hand.
 
 [French changelog](CHANGELOG_FR.md)
 
-## [0.5.1-unreleased]
+## [Unreleased]
+
+## [0.5.1+alpha] - 2026-12-29 — Linux preview
+
+The application reports `0.5.1+alpha`. The `v0.5.1` tag is reserved for the
+stable release. See the [Linux build guide](docs/BUILD_LINUX_PREVIEW.md) for
+package versions and the release procedure.
 
 ### Added
 

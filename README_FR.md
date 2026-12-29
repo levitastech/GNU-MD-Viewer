@@ -4,7 +4,7 @@
 
 **Lecteur Markdown desktop, local et hors ligne.** Ouvrir un fichier et naviguer dans son contenu avec un rendu fidèle, une interface sobre et des limites de sécurité explicites. Linux est la cible initiale ; Windows et macOS restent des cibles de conception.
 
-> La version de travail `0.5.1` est en développement. P1/G1 est clos et
+> La préversion de travail est `0.5.1+alpha`. P1/G1 est clos et
 > P2/G2 (L05–L13) est qualifié sur la matrice Linux active.
 > L'application ouvre par dialogue un
 > document Markdown réel, le lit en UTF-8 borné et lecture seule, le rend puis le
@@ -12,7 +12,7 @@
 > tâches, notes et alertes sont implémentés. P3/V4 ajoute coloration, maths,
 > diagrammes, rechargement et préférences/récents locaux. V5 implémente les
 > entrées système, la recherche et les commandes ; la recette installée reste ouverte.
-> Windows et macOS restent différés. Les versions restent non publiées.
+> Windows et macOS restent différés. Le tag stable `v0.5.1` est réservé à `main`.
 
 ## Cible MVP
 

@@ -2,7 +2,13 @@
 
 Format inspiré de Keep a Changelog ; versions selon Semantic Versioning. Les changements visibles sont consignés à la main, sans déduire mécaniquement les versions des commits.
 
-## [0.5.1-unreleased]
+## [Unreleased]
+
+## [0.5.1+alpha] - 2026-12-29 — préversion Linux
+
+L’application affiche `0.5.1+alpha`. Le tag `v0.5.1` est réservé à la version
+stable. Le [guide de compilation Linux](docs/BUILD_LINUX_PREVIEW.md) détaille
+les versions des paquets et la procédure de publication.
 
 ### Added
 
