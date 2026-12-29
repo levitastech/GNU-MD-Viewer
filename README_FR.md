@@ -8,7 +8,11 @@
 [Instructions d’installation](https://github.com/levitastech/GNU-MD-Viewer/releases/download/v0.5.1%2Balpha/INSTALLATION.md) ·
 [Exemple Markdown](docs/demo/field-notes.md)
 
-![GNU-MD Viewer affiche un document Markdown, son sommaire et les résultats de recherche dans un bloc de code](docs/demo/reader.webp)
+## Présentation en 32 secondes
+
+https://github.com/user-attachments/assets/2e020831-a851-41ce-baa3-8cf1644ff345
+
+[Télécharger le MP4 en français](docs/demo/presentation-fr.mp4)
 
 > La préversion publique est `0.5.1+alpha`. P1/G1 est clos et
 > P2/G2 (L05–L13) est qualifié sur la matrice Linux active.

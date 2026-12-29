@@ -10,7 +10,11 @@ and read them offline in a dedicated window.
 [Installation instructions](https://github.com/levitastech/GNU-MD-Viewer/releases/download/v0.5.1%2Balpha/INSTALLATION.md) ·
 [Sample Markdown file](docs/demo/field-notes.md)
 
-![GNU-MD Viewer showing a rendered Markdown document, its table of contents, and search matches in a code block](docs/demo/reader.webp)
+## Watch the 32-second demo
+
+https://github.com/user-attachments/assets/d4bf0565-d5c4-46df-8581-effd6b3eeb5e
+
+[Download the English MP4](docs/demo/presentation-en.mp4)
 
 ## Features
 
