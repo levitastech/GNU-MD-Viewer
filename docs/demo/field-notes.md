@@ -1,7 +1,8 @@
 # Field notes · A weekend on the coast
 
-An example Markdown document for trying GNU-MD Viewer. Use the table of
-contents to jump to **Quick checks**, or press **Ctrl+F** and search for `trail`.
+An example Markdown document for trying GNU-MD Viewer. Follow the
+[Quick checks](#quick-checks) link or jump there from the table of contents.
+Press **Ctrl+F** to search for `trail`.
 
 ## Route at a glance
 
