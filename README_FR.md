@@ -4,7 +4,13 @@
 
 **Lecteur Markdown desktop, local et hors ligne.** Ouvrir un fichier et naviguer dans son contenu avec un rendu fidèle, une interface sobre et des limites de sécurité explicites. Linux est la cible initiale ; Windows et macOS restent des cibles de conception.
 
-> La préversion de travail est `0.5.1+alpha`. P1/G1 est clos et
+**[Télécharger l’alpha Linux x86_64](https://github.com/levitastech/GNU-MD-Viewer/releases/tag/v0.5.1%2Balpha)** ·
+[Instructions d’installation](https://github.com/levitastech/GNU-MD-Viewer/releases/download/v0.5.1%2Balpha/INSTALLATION.md) ·
+[Exemple Markdown](docs/demo/field-notes.md)
+
+![GNU-MD Viewer affiche un document Markdown, son sommaire et les résultats de recherche dans un bloc de code](docs/demo/reader.webp)
+
+> La préversion publique est `0.5.1+alpha`. P1/G1 est clos et
 > P2/G2 (L05–L13) est qualifié sur la matrice Linux active.
 > L'application ouvre par dialogue un
 > document Markdown réel, le lit en UTF-8 borné et lecture seule, le rend puis le
@@ -23,30 +29,40 @@
 
 Le contenu Markdown est considéré non fiable : HTML brut désactivé par défaut, HTML produit sanitisé, permissions Tauri minimales, pas de chargement distant automatique. Détails dans [docs/SECURITY.md](docs/SECURITY.md).
 
-## Essayer les paquets internes Ubuntu
+## Essayer l’alpha sur Ubuntu
 
-Les paquets d’essai identifiés dans les rapports portent la version `0.3.0`.
-L’installation du DEB résout les dépendances GTK et WebKitGTK via APT. Depuis
-le répertoire qui contient le paquet, sur Ubuntu 24.04 x86_64 :
+Téléchargez le DEB ou l’AppImage depuis la page de la préversion. Depuis le
+répertoire qui contient le DEB, sur Ubuntu 24.04 x86_64, APT installe le paquet
+et résout ses dépendances GTK et WebKitGTK.
 
 ```sh
-sudo apt install './GNU-MD Viewer_0.3.0_amd64.deb'
+sudo apt install ./gnu-md-viewer_0.5.1-alpha_amd64.deb
 gnu-mdv -- '/chemin/Mon document.md'
 ```
 
 `sudo apt purge gnu-md-viewer` retire le paquet. Les préférences et les récents
 restent dans le profil utilisateur.
 
-Pour lancer l’AppImage sur un poste avec FUSE :
+Sur un poste avec FUSE, lancez l’AppImage comme suit.
 
 ```sh
-chmod +x './GNU-MD Viewer_0.3.0_amd64.AppImage'
-'./GNU-MD Viewer_0.3.0_amd64.AppImage' -- '/chemin/Mon document.md'
+chmod +x GNU-MD-Viewer_0.5.1-alpha_amd64.AppImage
+./GNU-MD-Viewer_0.5.1-alpha_amd64.AppImage -- '/chemin/Mon document.md'
 ```
 
-En l’absence de FUSE, définir `APPIMAGE_EXTRACT_AND_RUN=1` au lancement et
-fournir un chemin absolu. Les empreintes et la configuration d’essai sont
-consignées dans le [rapport de recette Ubuntu](docs/L25_REPORT.md).
+En l’absence de FUSE, ajoutez `--appimage-extract-and-run` avant `--` et
+fournissez un chemin absolu. Les résultats d’essai et les empreintes de
+cette version figurent sur la [page de la préversion](https://github.com/levitastech/GNU-MD-Viewer/releases/tag/v0.5.1%2Balpha).
+
+## Partager un retour
+
+Indiquez la version du lecteur, le format du paquet, votre distribution et,
+si pertinent, la session de bureau. Un court exemple Markdown partageable
+aide à reproduire un problème de rendu.
+[Signaler un problème](https://github.com/levitastech/GNU-MD-Viewer/issues/new/choose) ·
+[Trouver une première contribution](https://github.com/levitastech/GNU-MD-Viewer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+
+Si GNU-MD Viewer vous est utile, une étoile sur GitHub est bienvenue.
 
 ## Développer et contribuer
 

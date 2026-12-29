@@ -6,6 +6,12 @@ and read them offline in a dedicated window.
 [French technical overview](README_FR.md) · [Changelog](CHANGELOG.md) ·
 [Contributing](CONTRIBUTING.md)
 
+**[Download the Linux x86_64 alpha](https://github.com/levitastech/GNU-MD-Viewer/releases/tag/v0.5.1%2Balpha)** ·
+[Installation instructions](https://github.com/levitastech/GNU-MD-Viewer/releases/download/v0.5.1%2Balpha/INSTALLATION.md) ·
+[Sample Markdown file](docs/demo/field-notes.md)
+
+![GNU-MD Viewer showing a rendered Markdown document, its table of contents, and search matches in a code block](docs/demo/reader.webp)
+
 ## Features
 
 - Open `.md`, `.markdown`, `.mdown`, and `.mkd` files from the file picker, by
@@ -48,6 +54,16 @@ gnu-mdv -- "./My document.md"
 
 Use **Ctrl+F** to search and **F1** for keyboard shortcuts. The gear icon opens
 Settings, where you can choose how new documents open.
+
+## Share feedback
+
+Tell us what you opened and how it went. If you hit a problem, include the
+app version, package format, Linux distribution, and desktop session when
+relevant. A small Markdown example helps us reproduce rendering issues.
+[Report a problem](https://github.com/levitastech/GNU-MD-Viewer/issues/new/choose) ·
+[Find a first contribution](https://github.com/levitastech/GNU-MD-Viewer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+
+If GNU-MD Viewer is useful to you, a star on GitHub is welcome.
 
 ## Build from source
 
